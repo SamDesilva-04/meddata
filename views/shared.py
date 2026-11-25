@@ -20,17 +20,22 @@ def summary_header(pid: str, rows: list[dict]):
     n_imp = sum(bool(r["improving"]) for r in rows)
     lv = db.last_visit(pid)
     c0, c1, c2, c3, c4 = st.columns([1.3, 1, 1, 1, 1])
-    _score_tip = (
-        "A single number from 0 to 100 that summarises all your test results. "
-        "Each result is rated: Healthy = 100 pts, Borderline = 70, Outside range = 35, Critical = 0. "
-        "Results that are improving add a few extra points; results getting worse lose a few. "
-        "The final score is the average across everything tested."
+    _score_tip_html = (
+        "<b style='font-size:12.5px;letter-spacing:.02em;opacity:.7'>HOW THIS SCORE WORKS</b><br><br>"
+        "Each test result is rated against its healthy range:<br><br>"
+        "<b>✅ Healthy</b> &nbsp;= 100 pts<br>"
+        "<b>🟡 Borderline</b> &nbsp;= 70 pts<br>"
+        "<b>🟠 Outside range</b> = 35 pts<br>"
+        "<b>🔴 Critical</b> &nbsp;= 0 pts<br><br>"
+        "Improving results <b>add</b> a few points.<br>"
+        "Worsening results <b>deduct</b> a few points.<br><br>"
+        "<span style='opacity:.7;font-size:11px'>Final score = average across all tests on file.</span>"
     )
     with c0:
         st.markdown(
             f"<div class='sec' style='margin-bottom:.4rem'>{ui.esc(t('score'))}"
             f"<span class='tip-wrap'><span class='info-sup'>?</span>"
-            f"<span class='tip-box-down'>{ui.esc(_score_tip)}</span>"
+            f"<span class='tip-box-down'>{_score_tip_html}</span>"
             f"</span></div>"
             f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}</div>",
             unsafe_allow_html=True,

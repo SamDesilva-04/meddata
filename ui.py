@@ -153,9 +153,9 @@ border-radius:28px;padding:2.6rem 2.8rem;color:#fff !important;overflow:hidden;p
 .tip-box-down{{
     display:none;position:absolute;top:130%;left:0;transform:none;
     background:#1a2e3d;color:#e8f0f5;
-    padding:9px 13px;border-radius:7px;font-size:12px;line-height:1.55;
-    width:300px;z-index:9999;white-space:normal;
-    box-shadow:0 6px 20px rgba(0,0,0,0.28);pointer-events:none;font-weight:400;
+    padding:12px 16px;border-radius:9px;font-size:13px;line-height:1.65;
+    width:240px;z-index:9999;white-space:normal;
+    box-shadow:0 8px 24px rgba(0,0,0,0.32);pointer-events:none;font-weight:400;
 }}
 .tip-box-down::after{{
     content:'';position:absolute;bottom:100%;left:16px;

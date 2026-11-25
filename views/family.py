@@ -168,10 +168,15 @@ def _simplified(pid: str, df: pd.DataFrame, rows: list[dict], patient: dict):
     score = analytics.health_score(rows)
     lv = db.last_visit(pid)
     _score_tip = (
-        "A number from 0 to 100 that summarises all test results. "
-        "Healthy results score higher; results outside the normal range score lower. "
-        "Results that are improving add a few points; results getting worse lose a few. "
-        "The final score is the average across everything tested."
+        "<b style='font-size:12.5px;letter-spacing:.02em;opacity:.7'>HOW THIS SCORE WORKS</b><br><br>"
+        "Each test result is rated against its healthy range:<br><br>"
+        "<b>✅ Healthy</b> &nbsp;= 100 pts<br>"
+        "<b>🟡 Borderline</b> &nbsp;= 70 pts<br>"
+        "<b>🟠 Outside range</b> = 35 pts<br>"
+        "<b>🔴 Critical</b> &nbsp;= 0 pts<br><br>"
+        "Improving results <b>add</b> a few points.<br>"
+        "Worsening results <b>deduct</b> a few points.<br><br>"
+        "<span style='opacity:.7;font-size:11px'>Final score = average across all tests on file.</span>"
     )
 
     # Father's name from their user account
