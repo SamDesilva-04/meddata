@@ -1,0 +1,138 @@
+"""Patient views: health dashboard, AI chat, add report, notes, inbox."""
+import streamlit as st
+import analytics, charts, db, i18n, ui
+from i18n import t
+from report import build_pdf
+from views import shared as S
+from views.messages import patient_inbox
+
+
+def _pid() -> str:
+    return S.user()["patient_id"]
+
+def _empty():
+    st.markdown(f"<div class='card tint'><b>{t('no_data')}</b><br><span class='muted'>"
+                f"Use \"{t('new_report')}\" in the menu above.</span></div>", unsafe_allow_html=True)
+
+
+_SOS_CSS = """<style>
+/* SOS button — first horizontal block, last column button = red */
+[data-testid="stMain"] [data-testid="stHorizontalBlock"]:first-of-type
+  > div:last-child [data-testid="stButton"] > button {
+    background: #E4572E !important;
+    color: #fff !important;
+    border-color: #C03A1E !important;
+}
+[data-testid="stMain"] [data-testid="stHorizontalBlock"]:first-of-type
+  > div:last-child [data-testid="stButton"] > button:hover {
+    background: #C03A1E !important;
+    border-color: #B02E10 !important;
+}
+</style>"""
+
+
+def my_health():
+    u, pid = S.user(), _pid()
+    df, rows = S.load(pid)
+    unread = db.unread_count(pid)
+    badge = f" 🔴 {unread}" if unread else ""
+
+    # Inject SOS red-button CSS
+    st.markdown(_SOS_CSS, unsafe_allow_html=True)
+
+    # Header row + action buttons
+    h_col, mc_col, sos_col = st.columns([3.5, 1.5, 1.6])
+    with h_col:
+        st.markdown(
+            f"<h1 style='margin-bottom:.1rem'>Hello, {ui.esc(u['name'].split()[0])}</h1>"
+            f"<div class='muted'>Patient ID / MRN: <b>{ui.esc(pid)}</b>{badge}</div>",
+            unsafe_allow_html=True,
+        )
+    with mc_col:
+        with st.popover("📞 Nearest Medical Centre", use_container_width=True):
+            st.markdown("#### 🚨 Emergency Numbers")
+            st.markdown("**108** · Ambulance (free, 24/7)")
+            st.markdown("**112** · Integrated Emergency Response")
+            st.markdown("**102** · National Ambulance Service")
+            st.divider()
+            st.markdown("#### 🏥 Find Care")
+            st.link_button("🗺️ Hospitals near me", "https://www.google.com/maps/search/hospital+near+me")
+            st.link_button("💊 Pharmacies near me", "https://www.google.com/maps/search/pharmacy+near+me")
+            st.caption("Tap a number on your phone to call directly.")
+    with sos_col:
+        sos_key = f"sos_{pid}"
+        state = st.session_state.get(sos_key, "idle")
+        if state == "idle":
+            if st.button("🆘 SOS · Contact Family", use_container_width=True):
+                st.session_state[sos_key] = "armed"
+                st.rerun()
+        elif state == "armed":
+            family = db._rows("SELECT name FROM users WHERE role='family' AND patient_id=?", (pid,))
+            names = ", ".join(f["name"] for f in family) if family else "No family linked"
+            st.warning(f"Alert → **{names}**. Confirm?")
+            c1, c2 = st.columns(2)
+            if c1.button("✓ Send", type="primary", key=f"{sos_key}_yes", use_container_width=True):
+                db.send_message(
+                    u["name"], "patient", pid,
+                    "🆘 SOS — Urgent help needed",
+                    f"{u['name']} has triggered an urgent SOS from the MHL MEDDATA app. "
+                    f"Please contact them immediately or call emergency services if needed.",
+                )
+                st.session_state[sos_key] = "sent"
+                st.rerun()
+            if c2.button("✗ Cancel", key=f"{sos_key}_no", use_container_width=True):
+                st.session_state[sos_key] = "idle"
+                st.rerun()
+        else:  # sent
+            st.success("🆘 Alert sent!")
+            if st.button("↺ Reset", key=f"{sos_key}_reset", use_container_width=True):
+                st.session_state[sos_key] = "idle"
+                st.rerun()
+
+    if not rows:
+        return _empty()
+
+    S.summary_header(pid, rows)
+
+    a, b = st.columns([1, 1.6], gap="large")
+    with a:
+        ui.section("Health by area")
+        st.plotly_chart(charts.category_radar(rows), use_container_width=True, config=charts.CFG, key="radar")
+    with b:
+        ui.section(t("ai_summary"))
+        # Pipeline: MRN → biomarker data → to_text() → DeepSeek → human language → display
+        with st.container(border=True):
+            text = S.ai_card(pid, rows, "patient", "pat_ai")
+        st.download_button("Download my report (PDF)", build_pdf(pid, rows, text, "My health report"),
+                           file_name=f"{pid}_report.pdf", mime="application/pdf")
+
+    S.results_explorer(rows, "pat")
+
+
+def ask():
+    pid = _pid()
+    _, rows = S.load(pid)
+    st.title("Ask about your results")
+    if not rows:
+        return _empty()
+    S.chat_box(pid, rows, "patient", "pat_chat")
+
+
+def add_report():
+    st.title(t("new_report"))
+    S.upload_form(_pid(), "pat_up", "patient")
+
+
+def notes():
+    st.title(t("notes"))
+    S.notes_tab(_pid(), "pat_notes")
+
+
+def medicines():
+    pid = _pid()
+    _, rows = S.load(pid)
+    S.medicines_tab(pid, "pat_med", role="patient")
+
+
+def inbox():
+    patient_inbox()

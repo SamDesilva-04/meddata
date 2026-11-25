@@ -1,0 +1,672 @@
+﻿[
+ {
+  "name": "Fasting Glucose",
+  "aliases": [
+   "fasting blood glucose",
+   "fbg",
+   "fbs",
+   "glucose",
+   "blood glucose"
+  ],
+  "category": "metabolic",
+  "unit": "mg/dL",
+  "reference_low": 70.0,
+  "reference_high": 99.0,
+  "critical_low": 50.0,
+  "critical_high": 500.0,
+  "description": "Blood glucose measured after an overnight fast. Primary screening test for diabetes."
+ },
+ {
+  "name": "Random Glucose",
+  "aliases": [
+   "random blood glucose",
+   "rbs",
+   "post-prandial glucose",
+   "ppg"
+  ],
+  "category": "metabolic",
+  "unit": "mg/dL",
+  "reference_low": 70.0,
+  "reference_high": 140.0,
+  "critical_low": 50.0,
+  "critical_high": 500.0,
+  "description": "Blood glucose measured at any time, regardless of last meal."
+ },
+ {
+  "name": "HbA1c",
+  "aliases": [
+   "hemoglobin a1c",
+   "glycated hemoglobin",
+   "glycosylated hemoglobin",
+   "a1c"
+  ],
+  "category": "metabolic",
+  "unit": "%",
+  "reference_low": 4.0,
+  "reference_high": 5.6,
+  "critical_low": null,
+  "critical_high": 9.0,
+  "description": "Average blood glucose over 2–3 months. Diagnostic for diabetes (≥6.5%) and pre-diabetes (5.7–6.4%)."
+ },
+ {
+  "name": "Fasting Insulin",
+  "aliases": [
+   "insulin",
+   "serum insulin"
+  ],
+  "category": "metabolic",
+  "unit": "µIU/mL",
+  "reference_low": 2.6,
+  "reference_high": 24.9,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Fasting insulin level; elevated values suggest insulin resistance."
+ },
+ {
+  "name": "Total Cholesterol",
+  "aliases": [
+   "cholesterol",
+   "tc",
+   "serum cholesterol"
+  ],
+  "category": "lipid",
+  "unit": "mg/dL",
+  "reference_low": null,
+  "reference_high": 200.0,
+  "critical_low": null,
+  "critical_high": 300.0,
+  "description": "Sum of all cholesterol in the blood. Desirable: <200 mg/dL."
+ },
+ {
+  "name": "LDL Cholesterol",
+  "aliases": [
+   "ldl",
+   "low-density lipoprotein",
+   "ldl-c",
+   "ldl cholesterol"
+  ],
+  "category": "lipid",
+  "unit": "mg/dL",
+  "reference_low": null,
+  "reference_high": 100.0,
+  "critical_low": null,
+  "critical_high": 190.0,
+  "description": "LDL ('bad') cholesterol. Major risk factor for cardiovascular disease."
+ },
+ {
+  "name": "HDL Cholesterol",
+  "aliases": [
+   "hdl",
+   "high-density lipoprotein",
+   "hdl-c",
+   "hdl cholesterol"
+  ],
+  "category": "lipid",
+  "unit": "mg/dL",
+  "reference_low": 40.0,
+  "reference_high": null,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "HDL ('good') cholesterol. Higher values are protective. Low HDL (<40) increases CVD risk."
+ },
+ {
+  "name": "Triglycerides",
+  "aliases": [
+   "tg",
+   "trigs",
+   "serum triglycerides"
+  ],
+  "category": "lipid",
+  "unit": "mg/dL",
+  "reference_low": null,
+  "reference_high": 150.0,
+  "critical_low": null,
+  "critical_high": 500.0,
+  "description": "Blood fats stored from excess calories. High levels associated with metabolic syndrome."
+ },
+ {
+  "name": "VLDL Cholesterol",
+  "aliases": [
+   "vldl",
+   "very low-density lipoprotein"
+  ],
+  "category": "lipid",
+  "unit": "mg/dL",
+  "reference_low": null,
+  "reference_high": 30.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "VLDL carries triglycerides; elevated levels indicate dyslipidaemia."
+ },
+ {
+  "name": "Hemoglobin",
+  "aliases": [
+   "hb",
+   "hgb",
+   "haemoglobin"
+  ],
+  "category": "CBC",
+  "unit": "g/dL",
+  "reference_low": 12.0,
+  "reference_high": 17.5,
+  "critical_low": 7.0,
+  "critical_high": 20.0,
+  "description": "Oxygen-carrying protein in red blood cells. Low values indicate anaemia."
+ },
+ {
+  "name": "Hematocrit",
+  "aliases": [
+   "hct",
+   "packed cell volume",
+   "pcv"
+  ],
+  "category": "CBC",
+  "unit": "%",
+  "reference_low": 36.0,
+  "reference_high": 52.0,
+  "critical_low": 21.0,
+  "critical_high": 60.0,
+  "description": "Proportion of blood volume occupied by red blood cells."
+ },
+ {
+  "name": "RBC Count",
+  "aliases": [
+   "rbc",
+   "red blood cell count",
+   "erythrocyte count"
+  ],
+  "category": "CBC",
+  "unit": "million/µL",
+  "reference_low": 4.0,
+  "reference_high": 5.9,
+  "critical_low": 2.0,
+  "critical_high": null,
+  "description": "Number of red blood cells per microliter of blood."
+ },
+ {
+  "name": "WBC Count",
+  "aliases": [
+   "wbc",
+   "white blood cell count",
+   "total leukocyte count",
+   "tlc"
+  ],
+  "category": "CBC",
+  "unit": "thousand/µL",
+  "reference_low": 4.5,
+  "reference_high": 11.0,
+  "critical_low": 2.0,
+  "critical_high": 30.0,
+  "description": "Total white blood cell count. Elevated in infection; low in immunosuppression."
+ },
+ {
+  "name": "Platelets",
+  "aliases": [
+   "plt",
+   "platelet count",
+   "thrombocyte count"
+  ],
+  "category": "CBC",
+  "unit": "thousand/µL",
+  "reference_low": 150.0,
+  "reference_high": 400.0,
+  "critical_low": 50.0,
+  "critical_high": 1000.0,
+  "description": "Cells involved in blood clotting. Low values (thrombocytopenia) risk bleeding."
+ },
+ {
+  "name": "MCV",
+  "aliases": [
+   "mean corpuscular volume",
+   "mean cell volume"
+  ],
+  "category": "CBC",
+  "unit": "fL",
+  "reference_low": 80.0,
+  "reference_high": 100.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Average volume of a red blood cell. Helps classify anaemia type."
+ },
+ {
+  "name": "MCH",
+  "aliases": [
+   "mean corpuscular hemoglobin",
+   "mean cell hemoglobin"
+  ],
+  "category": "CBC",
+  "unit": "pg",
+  "reference_low": 27.0,
+  "reference_high": 33.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Average amount of haemoglobin per red blood cell."
+ },
+ {
+  "name": "ALT",
+  "aliases": [
+   "alanine aminotransferase",
+   "alanine transaminase",
+   "sgpt"
+  ],
+  "category": "liver",
+  "unit": "U/L",
+  "reference_low": 7.0,
+  "reference_high": 56.0,
+  "critical_low": null,
+  "critical_high": 200.0,
+  "description": "Liver enzyme elevated in hepatocellular damage, NAFLD, hepatitis."
+ },
+ {
+  "name": "AST",
+  "aliases": [
+   "aspartate aminotransferase",
+   "aspartate transaminase",
+   "sgot"
+  ],
+  "category": "liver",
+  "unit": "U/L",
+  "reference_low": 10.0,
+  "reference_high": 40.0,
+  "critical_low": null,
+  "critical_high": 200.0,
+  "description": "Liver/cardiac enzyme. Elevated in hepatitis, myocardial infarction."
+ },
+ {
+  "name": "ALP",
+  "aliases": [
+   "alkaline phosphatase",
+   "alk phos"
+  ],
+  "category": "liver",
+  "unit": "U/L",
+  "reference_low": 44.0,
+  "reference_high": 147.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Elevated in cholestatic liver disease, bone disease, pregnancy."
+ },
+ {
+  "name": "GGT",
+  "aliases": [
+   "gamma-glutamyl transferase",
+   "gamma gt",
+   "ggtp"
+  ],
+  "category": "liver",
+  "unit": "U/L",
+  "reference_low": 8.0,
+  "reference_high": 61.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Sensitive marker of hepatobiliary disease and alcohol use."
+ },
+ {
+  "name": "Total Bilirubin",
+  "aliases": [
+   "bilirubin",
+   "total bilirubin",
+   "tbil"
+  ],
+  "category": "liver",
+  "unit": "mg/dL",
+  "reference_low": 0.1,
+  "reference_high": 1.2,
+  "critical_low": null,
+  "critical_high": 15.0,
+  "description": "Breakdown product of haemoglobin. Elevated in liver disease, haemolysis, jaundice."
+ },
+ {
+  "name": "Albumin",
+  "aliases": [
+   "serum albumin",
+   "alb"
+  ],
+  "category": "liver",
+  "unit": "g/dL",
+  "reference_low": 3.5,
+  "reference_high": 5.0,
+  "critical_low": 2.0,
+  "critical_high": null,
+  "description": "Major plasma protein synthesised by the liver. Low levels indicate chronic disease or malnutrition."
+ },
+ {
+  "name": "Total Protein",
+  "aliases": [
+   "tp",
+   "serum total protein"
+  ],
+  "category": "liver",
+  "unit": "g/dL",
+  "reference_low": 6.0,
+  "reference_high": 8.3,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Combined albumin + globulin. Low in malnutrition, liver/kidney disease."
+ },
+ {
+  "name": "Creatinine",
+  "aliases": [
+   "serum creatinine",
+   "s. creatinine",
+   "cr"
+  ],
+  "category": "kidney",
+  "unit": "mg/dL",
+  "reference_low": 0.6,
+  "reference_high": 1.2,
+  "critical_low": null,
+  "critical_high": 10.0,
+  "description": "Waste product filtered by kidneys. Elevated levels indicate renal impairment."
+ },
+ {
+  "name": "BUN",
+  "aliases": [
+   "blood urea nitrogen",
+   "urea nitrogen",
+   "urea"
+  ],
+  "category": "kidney",
+  "unit": "mg/dL",
+  "reference_low": 7.0,
+  "reference_high": 20.0,
+  "critical_low": null,
+  "critical_high": 100.0,
+  "description": "Nitrogen from urea in blood. Elevated in renal failure, dehydration, high protein intake."
+ },
+ {
+  "name": "eGFR",
+  "aliases": [
+   "estimated gfr",
+   "estimated glomerular filtration rate",
+   "gfr"
+  ],
+  "category": "kidney",
+  "unit": "mL/min/1.73m²",
+  "reference_low": 60.0,
+  "reference_high": null,
+  "critical_low": 15.0,
+  "critical_high": null,
+  "description": "Estimated kidney filtration rate. <60 for >3 months indicates chronic kidney disease."
+ },
+ {
+  "name": "Uric Acid",
+  "aliases": [
+   "serum uric acid",
+   "sua"
+  ],
+  "category": "kidney",
+  "unit": "mg/dL",
+  "reference_low": 2.4,
+  "reference_high": 7.0,
+  "critical_low": null,
+  "critical_high": 12.0,
+  "description": "End product of purine metabolism. Elevated in gout, kidney disease, metabolic syndrome."
+ },
+ {
+  "name": "TSH",
+  "aliases": [
+   "thyroid stimulating hormone",
+   "thyrotropin"
+  ],
+  "category": "thyroid",
+  "unit": "mIU/L",
+  "reference_low": 0.4,
+  "reference_high": 4.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Pituitary hormone regulating thyroid. High = hypothyroidism; low = hyperthyroidism."
+ },
+ {
+  "name": "T3 (Total)",
+  "aliases": [
+   "total t3",
+   "triiodothyronine",
+   "t3"
+  ],
+  "category": "thyroid",
+  "unit": "ng/dL",
+  "reference_low": 80.0,
+  "reference_high": 200.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Active thyroid hormone. Elevated in hyperthyroidism."
+ },
+ {
+  "name": "T4 (Total)",
+  "aliases": [
+   "total t4",
+   "thyroxine",
+   "t4"
+  ],
+  "category": "thyroid",
+  "unit": "µg/dL",
+  "reference_low": 5.0,
+  "reference_high": 12.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Primary thyroid hormone. Low in hypothyroidism; high in hyperthyroidism."
+ },
+ {
+  "name": "Free T4",
+  "aliases": [
+   "ft4",
+   "free thyroxine"
+  ],
+  "category": "thyroid",
+  "unit": "ng/dL",
+  "reference_low": 0.8,
+  "reference_high": 1.8,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Unbound (active) fraction of T4."
+ },
+ {
+  "name": "Vitamin B12",
+  "aliases": [
+   "b12",
+   "cobalamin",
+   "cyanocobalamin",
+   "vit b12"
+  ],
+  "category": "nutritional",
+  "unit": "pg/mL",
+  "reference_low": 200.0,
+  "reference_high": 900.0,
+  "critical_low": 100.0,
+  "critical_high": null,
+  "description": "Essential for nerve function and DNA synthesis. Deficiency common in vegetarians."
+ },
+ {
+  "name": "Vitamin D",
+  "aliases": [
+   "vit d",
+   "25-oh vitamin d",
+   "25-hydroxyvitamin d",
+   "vitamin d3"
+  ],
+  "category": "nutritional",
+  "unit": "ng/mL",
+  "reference_low": 30.0,
+  "reference_high": 100.0,
+  "critical_low": 10.0,
+  "critical_high": null,
+  "description": "Regulates calcium absorption and immune function. Deficiency is widespread."
+ },
+ {
+  "name": "Serum Iron",
+  "aliases": [
+   "iron",
+   "s. iron",
+   "fe"
+  ],
+  "category": "nutritional",
+  "unit": "µg/dL",
+  "reference_low": 60.0,
+  "reference_high": 170.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Iron in blood plasma. Low in iron-deficiency anaemia."
+ },
+ {
+  "name": "Ferritin",
+  "aliases": [
+   "serum ferritin"
+  ],
+  "category": "nutritional",
+  "unit": "ng/mL",
+  "reference_low": 12.0,
+  "reference_high": 300.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Iron storage protein. Best indicator of total body iron stores."
+ },
+ {
+  "name": "TIBC",
+  "aliases": [
+   "total iron binding capacity"
+  ],
+  "category": "nutritional",
+  "unit": "µg/dL",
+  "reference_low": 240.0,
+  "reference_high": 370.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Measures blood's capacity to bind iron with transferrin."
+ },
+ {
+  "name": "Folate",
+  "aliases": [
+   "folic acid",
+   "vitamin b9",
+   "serum folate"
+  ],
+  "category": "nutritional",
+  "unit": "ng/mL",
+  "reference_low": 2.7,
+  "reference_high": 17.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "B-vitamin essential for cell division and DNA synthesis."
+ },
+ {
+  "name": "CK (Total)",
+  "aliases": [
+   "creatine kinase",
+   "ck",
+   "cpk",
+   "creatine phosphokinase"
+  ],
+  "category": "cardiac",
+  "unit": "U/L",
+  "reference_low": 30.0,
+  "reference_high": 200.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Muscle enzyme elevated in myocardial infarction, myopathy, strenuous exercise."
+ },
+ {
+  "name": "Troponin I",
+  "aliases": [
+   "troponin",
+   "cardiac troponin i",
+   "ctni"
+  ],
+  "category": "cardiac",
+  "unit": "ng/mL",
+  "reference_low": null,
+  "reference_high": 0.04,
+  "critical_low": null,
+  "critical_high": 0.4,
+  "description": "Highly specific marker for myocardial injury / acute MI."
+ },
+ {
+  "name": "BNP",
+  "aliases": [
+   "brain natriuretic peptide",
+   "nt-probnp"
+  ],
+  "category": "cardiac",
+  "unit": "pg/mL",
+  "reference_low": null,
+  "reference_high": 100.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Heart failure biomarker. Elevated with ventricular stress."
+ },
+ {
+  "name": "CRP",
+  "aliases": [
+   "c-reactive protein",
+   "hs-crp",
+   "high sensitivity crp"
+  ],
+  "category": "inflammatory",
+  "unit": "mg/L",
+  "reference_low": null,
+  "reference_high": 5.0,
+  "critical_low": null,
+  "critical_high": 100.0,
+  "description": "Acute-phase protein. Elevated in infection, inflammation, and cardiovascular risk."
+ },
+ {
+  "name": "ESR",
+  "aliases": [
+   "erythrocyte sedimentation rate",
+   "sed rate"
+  ],
+  "category": "inflammatory",
+  "unit": "mm/hr",
+  "reference_low": null,
+  "reference_high": 20.0,
+  "critical_low": null,
+  "critical_high": null,
+  "description": "Non-specific marker of inflammation. Elevated in infection, autoimmune disease."
+ },
+ {
+  "name": "Sodium",
+  "aliases": [
+   "na",
+   "serum sodium",
+   "s. sodium"
+  ],
+  "category": "electrolytes",
+  "unit": "mEq/L",
+  "reference_low": 136.0,
+  "reference_high": 145.0,
+  "critical_low": 120.0,
+  "critical_high": 160.0,
+  "description": "Major extracellular cation. Regulates fluid balance and nerve function."
+ },
+ {
+  "name": "Potassium",
+  "aliases": [
+   "k",
+   "serum potassium",
+   "s. potassium"
+  ],
+  "category": "electrolytes",
+  "unit": "mEq/L",
+  "reference_low": 3.5,
+  "reference_high": 5.0,
+  "critical_low": 2.5,
+  "critical_high": 6.5,
+  "description": "Critical for cardiac and muscle function. Abnormal levels are dangerous."
+ },
+ {
+  "name": "Calcium",
+  "aliases": [
+   "ca",
+   "serum calcium",
+   "s. calcium",
+   "total calcium"
+  ],
+  "category": "electrolytes",
+  "unit": "mg/dL",
+  "reference_low": 8.5,
+  "reference_high": 10.5,
+  "critical_low": 6.5,
+  "critical_high": 13.5,
+  "description": "Regulates bone health, cardiac rhythm, and nerve transmission."
+ }
+]
