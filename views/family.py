@@ -167,6 +167,12 @@ def _clear_summary(pid: str):
 def _simplified(pid: str, df: pd.DataFrame, rows: list[dict], patient: dict):
     score = analytics.health_score(rows)
     lv = db.last_visit(pid)
+    _score_tip = (
+        "A number from 0 to 100 that summarises all test results. "
+        "Healthy results score higher; results outside the normal range score lower. "
+        "Results that are improving add a few points; results getting worse lose a few. "
+        "The final score is the average across everything tested."
+    )
 
     # Father's name from their user account
     father_rows = db._rows("SELECT name FROM users WHERE patient_id=? AND role='patient'", (pid,))
@@ -183,7 +189,7 @@ def _simplified(pid: str, df: pd.DataFrame, rows: list[dict], patient: dict):
             Family Health Monitor
         </div>
         <h1>How is {ui.esc(first)} doing?</h1>
-        <p>Last checked: {lv_str} &nbsp;·&nbsp; Health score <b>{score}/100</b>{loc_html}</p>
+        <p>Last checked: {lv_str} &nbsp;·&nbsp; Health score <b>{score}/100</b><span class='tip-wrap'><span class='info-sup' style='background:rgba(255,255,255,.45);color:#0B2A43'>?</span><span class='tip-box-down' style='color:#e8f0f5'>{_score_tip}</span></span>{loc_html}</p>
     </div>
     """, unsafe_allow_html=True)
 
