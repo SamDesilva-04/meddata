@@ -25,14 +25,16 @@ def summary_header(pid: str, rows: list[dict]):
         "Abnormal = 35 · Critical = 0. An improving trend adds 10 pts; "
         "worsening deducts 10. Final score = average across all biomarkers on file."
     )
-    _score_label = (
-        f"{t('score')}"
-        f"<span class='tip-wrap'><span class='info-sup'>?</span>"
-        f"<span class='tip-box'>{ui.esc(_score_tip)}</span></span>"
-    )
     with c0:
-        st.markdown(f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}"
-                    f"<div class='muted' style='text-align:center'>{_score_label}</div></div>", unsafe_allow_html=True)
+        st.markdown(
+            f"<div style='font-size:12px;color:#8A9BA8;margin-bottom:.3rem'>"
+            f"{ui.esc(t('score'))}"
+            f"<span class='tip-wrap'><span class='info-sup'>?</span>"
+            f"<span class='tip-box' style='left:0;transform:none'>{ui.esc(_score_tip)}</span></span>"
+            f"</div>"
+            f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}</div>",
+            unsafe_allow_html=True,
+        )
     c1.markdown(ui.kpi(t("risk"), risk.title(), analytics.glycaemic_band(rows), RISK[risk],
         tip="LOW: all markers in or near range. MEDIUM: some abnormal values or worsening trends. HIGH: critical values or multiple markers deteriorating simultaneously."),
         unsafe_allow_html=True)
