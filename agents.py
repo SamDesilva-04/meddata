@@ -59,13 +59,19 @@ _GROQ_MODELS = [
 
 
 def _providers() -> list[tuple[OpenAI, str, str]]:
-    """Return list of (client, model, label) to try in priority order."""
+    """Return list of (client, model, label) to try in priority order.
+    Both Groq keys are tried for every model before falling through to OpenRouter.
+    """
     out = []
-    groq_key = config.GROQ_API_KEY or os.getenv("GROQ_API_KEY", "")
-    if groq_key:
-        c = OpenAI(api_key=groq_key, base_url="https://api.groq.com/openai/v1")
+    groq_keys = [k for k in [
+        config.GROQ_API_KEY or os.getenv("GROQ_API_KEY", ""),
+        os.getenv("GROQ_API_KEY_2", ""),
+    ] if k]
+    for idx, key in enumerate(groq_keys):
+        label = "Groq" if idx == 0 else "Groq·2"
+        c = OpenAI(api_key=key, base_url="https://api.groq.com/openai/v1")
         for m in _GROQ_MODELS:
-            out.append((c, m, f"Groq/{m}"))
+            out.append((c, m, f"{label}/{m}"))
     or_key = os.getenv("open_router", "")
     if or_key:
         c = OpenAI(
