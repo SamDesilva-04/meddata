@@ -19,8 +19,12 @@ def _hero() -> str:
              ("C", "Clinicians triage a whole cohort and open a 360° view in one click."),
              ("A", "Secure inbox: doctors send confidential messages directly to patients.")]
     f = "".join(f"<div class='feat'><span class='i'>{a}</span><span>{b}</span></div>" for a, b in feats)
-    return (f"<div class='hero'>{ui.logo(light=True, size=40)}<h1>Your lab results, told as a story over time.</h1>"
-            f"<p>{ui.esc(config.TAGLINE)}</p><div style='margin:1.4rem 0 1.2rem'>{strips}</div>{f}</div>")
+    accred = ui.accred_badges(light=True)
+    return (f"<div class='hero'>{ui.logo(light=True, size=40)}"
+            f"<h1>Your lab results, told as a story over time.</h1>"
+            f"<p>{ui.esc(config.TAGLINE)}</p>"
+            f"<div style='margin:.6rem 0 1.2rem'>{accred}</div>"
+            f"<div style='margin:0 0 1.2rem'>{strips}</div>{f}</div>")
 
 def _login(email: str, pw: str):
     u = db.verify_user(email, pw)

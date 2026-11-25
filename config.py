@@ -5,11 +5,20 @@ try:
 except ImportError:
     pass
 
-APP_NAME = "MHL MEDDATA"
-ORG_NAME = "Micro Health Laboratories"
-TAGLINE = "Precision you can trust. Diagnostics that make a difference."
-WEBSITE = "https://microhealthcare.com/"
-DISCLAIMER = "AI-assisted summary for information only. It does not replace advice from a qualified clinician."
+VERSION     = "1.1.0"
+
+APP_NAME    = "MHL MEDDATA"
+ORG_NAME    = "Micro Health Laboratories"
+TAGLINE     = "Precision you can trust. Diagnostics that make a difference."
+DISCLAIMER  = "AI-assisted summary for information only. It does not replace advice from a qualified clinician."
+
+# Official MHL contact details (source: microhealthcare.com)
+MHL_WEBSITE       = "https://microhealthcare.com"
+MHL_PHONE         = "+974 5571 6793"
+MHL_EMAIL         = "info@microhealthcare.com"
+MHL_HQ_ADDRESS    = "Al Darwish Building, C Ring Road, New Salata, Doha, Qatar"
+MHL_LOCATIONS     = "Doha, Qatar  ·  Kozhikode, Kerala  ·  Dubai, UAE"
+MHL_ACCREDITATIONS = ["CAP Accredited", "JCI (USA) Accredited"]
 
 BRAND = {
     "ink": "#0B2A43",

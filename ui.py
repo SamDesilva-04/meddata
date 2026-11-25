@@ -101,6 +101,33 @@ border-radius:28px;padding:2.6rem 2.8rem;color:#fff !important;overflow:hidden;p
 .feat span.i{{background:rgba(143,224,214,.18);color:{B['aqua']} !important;border-radius:8px;padding:.15rem .5rem;font-weight:700;}}
 @keyframes slide{{from{{left:3%}}}}
 .hero .rs-dot{{animation:slide 1.4s cubic-bezier(.2,.8,.2,1) both;}}
+/* ── MHL footer ─────────────────────────────────────── */
+.mhl-footer{{
+    text-align:center;margin:3.5rem 0 1.2rem;padding-top:1.6rem;
+    border-top:1px solid {B['line']};
+}}
+.mhl-footer-name{{font-weight:700;font-size:15px;color:{B['ink']};letter-spacing:.01em;}}
+.mhl-footer-tagline{{font-size:12.5px;color:{B['ink_soft']};font-style:italic;margin:.25rem 0 .75rem;}}
+.mhl-footer-accred{{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;margin:.6rem 0;}}
+.accred-badge{{
+    display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    padding:3px 10px;border-radius:999px;border:1.5px solid {B['teal']};
+    color:{B['teal']};background:rgba(14,143,139,.06);
+}}
+.accred-badge-light{{
+    display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    padding:3px 10px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);
+    color:rgba(255,255,255,.85);background:rgba(255,255,255,.1);margin-right:4px;
+}}
+.mhl-footer-contact{{font-size:12px;color:{B['ink_soft']};margin:.65rem 0;line-height:2;}}
+.mhl-footer-contact a{{color:{B['teal']};text-decoration:none;}}
+.mhl-footer-contact a:hover{{text-decoration:underline;}}
+.mhl-footer-legal{{font-size:11px;color:#B0BEC5;margin-top:.8rem;line-height:1.65;}}
+.mhl-footer-version{{
+    display:inline-block;margin-top:.45rem;padding:2px 9px;border-radius:999px;
+    font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    background:{B['mist']};color:{B['ink_soft']};border:1px solid {B['line']};
+}}
 /* ── Info tooltip (? superscript) ───────────────────── */
 .info-sup{{
     display:inline-flex;align-items:center;justify-content:center;
@@ -182,6 +209,30 @@ def score_ring(score: int, size=150) -> str:
             f"<text x='65' y='66' text-anchor='middle' font-family='Bricolage Grotesque' font-weight='800' font-size='34' fill='{B['ink']}'>{score}</text>"
             f"<text x='65' y='86' text-anchor='middle' font-family='Figtree' font-size='11' fill='{B['ink_soft']}'>out of 100</text></svg></div>")
 
+def accred_badges(light: bool = False) -> str:
+    import config
+    cls = "accred-badge-light" if light else "accred-badge"
+    return "".join(f"<span class='{cls}'>{esc(a)}</span>" for a in config.MHL_ACCREDITATIONS)
+
 def footer():
     import config
-    st.markdown(f"<div class='muted' style='text-align:center;margin:3rem 0 1rem'>{esc(config.ORG_NAME)} · {esc(config.DISCLAIMER)}</div>", unsafe_allow_html=True)
+    badges = "".join(f"<span class='accred-badge'>{esc(a)}</span>" for a in config.MHL_ACCREDITATIONS)
+    st.markdown(f"""
+<div class='mhl-footer'>
+  <div class='mhl-footer-name'>{esc(config.ORG_NAME)}</div>
+  <div class='mhl-footer-tagline'>{esc(config.TAGLINE)}</div>
+  <div class='mhl-footer-accred'>{badges}</div>
+  <div class='mhl-footer-contact'>
+    📍 {esc(config.MHL_LOCATIONS)}<br>
+    📞 <a href='tel:{config.MHL_PHONE}'>{esc(config.MHL_PHONE)}</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    ✉ <a href='mailto:{config.MHL_EMAIL}'>{esc(config.MHL_EMAIL)}</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    🌐 <a href='{config.MHL_WEBSITE}' target='_blank' rel='noopener'>microhealthcare.com</a>
+  </div>
+  <div class='mhl-footer-legal'>
+    {esc(config.DISCLAIMER)}
+    <br><span class='mhl-footer-version'>MHL MEDDATA &nbsp;v{esc(config.VERSION)}</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)

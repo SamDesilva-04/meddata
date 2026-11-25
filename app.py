@@ -92,15 +92,19 @@ else:
         st.divider()
         if st.button(t("signout"), use_container_width=True):
             st.session_state.clear(); st.rerun()
-        _ai_ok = bool(agents._active_provider)
-        _dot_col = "#1E9E6A" if _ai_ok else "#F4A925"
+        _ai_ok  = bool(agents._active_provider)
+        _dot    = "#1E9E6A" if _ai_ok else "#F4A925"
         _ai_lbl = agents._active_provider if _ai_ok else "AI · connecting…"
         st.markdown(
-            f"<div style='font-size:11px;color:#8A9BA8;margin-top:.25rem;line-height:1.6'>"
+            f"<div style='font-size:11px;color:#8A9BA8;margin-top:.3rem;line-height:1.9'>"
             f"<span style='display:inline-block;width:7px;height:7px;border-radius:50%;"
-            f"background:{_dot_col};vertical-align:middle;margin-right:5px'></span>"
-            f"{ui.esc(_ai_lbl)}</div>"
-            f"<div style='font-size:11px;color:#B0BEC5;margin-top:.1rem'>💾 {ui.esc(db.backend())}</div>",
+            f"background:{_dot};vertical-align:middle;margin-right:5px'></span>"
+            f"{ui.esc(_ai_lbl)}<br>"
+            f"<span style='margin-left:12px'>💾 {ui.esc(db.backend())}</span></div>"
+            f"<div style='margin-top:.6rem'>{ui.accred_badges()}</div>"
+            f"<div style='font-size:9.5px;color:#B0BEC5;margin-top:.35rem;"
+            f"letter-spacing:.06em;text-transform:uppercase;font-weight:600'>"
+            f"MHL MEDDATA &nbsp;v{ui.esc(config.VERSION)}</div>",
             unsafe_allow_html=True,
         )
 
