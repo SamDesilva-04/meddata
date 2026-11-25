@@ -150,6 +150,12 @@ border-radius:28px;padding:2.6rem 2.8rem;color:#fff !important;overflow:hidden;p
     transform:translateX(-50%);border:6px solid transparent;
     border-top-color:#1a2e3d;
 }}
+/* downward-opening variant (used in narrow columns) */
+.tip-box[style*="top:120%"]::after{{
+    top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1a2e3d;
+}}
+/* let Streamlit column wrappers pass tooltips through */
+[data-testid="stColumn"]{{overflow:visible !important;}}
 .tip-wrap:hover .tip-box{{display:block;}}
 </style>
 """

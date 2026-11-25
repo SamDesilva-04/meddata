@@ -104,13 +104,13 @@ def my_health():
             today = _date.today()
             days = (appt - today).days
             if days < 0:
-                icon, msg, col = "⚠️", f"Your appointment was {abs(days)} day{'s' if abs(days)!=1 else ''} ago — please reschedule.", "#E4572E"
+                icon, msg, col = "⚠️", f"Your appointment was <b>{abs(days)} day{'s' if abs(days)!=1 else ''} ago</b> — please reschedule.", "#E4572E"
             elif days == 0:
-                icon, msg, col = "📅", "Your appointment is **today**.", "#1E9E6A"
+                icon, msg, col = "📅", "Your appointment is <b>today</b>.", "#1E9E6A"
             elif days <= 7:
-                icon, msg, col = "📅", f"Your next visit is in **{days} day{'s' if days!=1 else ''}** — {appt.strftime('%d %b %Y')}.", "#D99A0B"
+                icon, msg, col = "📅", f"Your next visit is in <b>{days} day{'s' if days!=1 else ''}</b> — {appt.strftime('%d %b %Y')}.", "#D99A0B"
             else:
-                icon, msg, col = "📅", f"Your next visit is on **{appt.strftime('%d %b %Y')}** — {days} days away.", "#0E8F8B"
+                icon, msg, col = "📅", f"Your next visit is on <b>{appt.strftime('%d %b %Y')}</b> — {days} days away.", "#0E8F8B"
             st.markdown(
                 f"<div style='background:{col}18;border-left:3px solid {col};border-radius:8px;"
                 f"padding:.55rem 1rem;margin:.6rem 0;font-size:14px'>"
