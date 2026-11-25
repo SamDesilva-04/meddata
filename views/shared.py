@@ -30,8 +30,7 @@ def summary_header(pid: str, rows: list[dict]):
         st.markdown(
             f"<div class='sec' style='margin-bottom:.4rem'>{ui.esc(t('score'))}"
             f"<span class='tip-wrap'><span class='info-sup'>?</span>"
-            f"<span class='tip-box' style='left:0;transform:none;bottom:auto;top:120%'>"
-            f"{ui.esc(_score_tip)}</span>"
+            f"<span class='tip-box-down'>{ui.esc(_score_tip)}</span>"
             f"</span></div>"
             f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}</div>",
             unsafe_allow_html=True,
