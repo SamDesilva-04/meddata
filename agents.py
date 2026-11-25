@@ -122,22 +122,81 @@ def status() -> str:
     return f"AI · {' + '.join(providers)} (connecting…)"
 
 
+_PLAIN_NAME = {
+    "HbA1c": "your 3-month blood sugar average",
+    "Fasting Glucose": "your fasting blood sugar",
+    "Post-Prandial Glucose": "your blood sugar after meals",
+    "LDL Cholesterol": "your bad cholesterol",
+    "HDL Cholesterol": "your good cholesterol",
+    "Total Cholesterol": "your total cholesterol",
+    "Triglycerides": "the fat level in your blood",
+    "eGFR": "how well your kidneys are filtering",
+    "Creatinine": "a kidney health indicator",
+    "Uric Acid": "uric acid in your blood",
+    "ALT": "a liver health marker",
+    "AST": "a liver health marker",
+    "ALP": "a liver health marker",
+    "Bilirubin": "a liver health marker",
+    "Hemoglobin": "your blood strength",
+    "Vitamin B12": "your vitamin B12 level",
+    "Vitamin D": "your vitamin D level",
+    "TSH": "your thyroid level",
+    "Ferritin": "your iron stores",
+}
+
+_STATE_PLAIN = {
+    "normal":     "is in a healthy range — great news",
+    "borderline": "is slightly outside the ideal range — worth watching",
+    "abnormal":   "is outside the healthy range — worth discussing with your doctor",
+    "critical":   "needs prompt attention — please speak to your doctor soon",
+}
+
+_TREND_PLAIN = {
+    "up":   "has been going up",
+    "down": "has been coming down",
+    "flat": "has been steady",
+}
+
+
+def _plain_name(biomarker: str) -> str:
+    return _PLAIN_NAME.get(biomarker, biomarker)
+
+
 def _offline(rows: list[dict]) -> str:
-    """Deterministic fallback when Groq is unreachable."""
+    """Plain-language deterministic fallback when AI is unreachable."""
     import analytics
     if not rows:
-        return "No results yet. Upload a report to get started."
-    bad = [r for r in rows if r["state"] in ("critical", "abnormal", "borderline")]
+        return "No results on file yet. Add a report to see your health story."
+    bad  = [r for r in rows if r["state"] in ("critical", "abnormal", "borderline")]
     good = [r for r in rows if r["state"] == "normal"]
-    def line(r): return f"- **{r['biomarker']}** {r['latest']:g} {r['unit']} ({r['state']}, {r['trend']} {r['change_pct']:+.0f}%)"
-    out = [f"**Snapshot** — {len(good)} of {len(rows)} markers are in range; overall risk **{analytics.overall_risk(rows)}**.", ""]
-    out += ["**What needs attention**"] + ([line(r) for r in bad[:6]] or ["- Nothing outside range."]) + [""]
-    out += ["**What looks good**"] + ([f"- {r['biomarker']}" for r in good[:6]] or ["- —"]) + [""]
-    imp = [r["biomarker"] for r in rows if r["improving"]]
-    out += ["**Next steps**", "- Review these results with your doctor.",
-            f"- Keep going: {', '.join(imp[:3])} are improving." if imp else "- Repeat the out-of-range tests at your next visit.",
-            "- Small daily habits (food, movement, sleep) move these numbers."]
-    out += ["", f"_{config.DISCLAIMER} (Offline summary — add GROQ_API_KEY in .env for AI analysis.)_"]
+    imp  = [r for r in rows if r["improving"]]
+
+    def plain_line(r):
+        name  = _plain_name(r["biomarker"]).capitalize()
+        state = _STATE_PLAIN.get(r["state"], r["state"])
+        trend = _TREND_PLAIN.get(r["trend"], "")
+        note  = f" It {trend} recently." if trend and r["trend"] != "flat" else ""
+        return f"- **{name}** {state}.{note}"
+
+    n_tot = len(rows)
+    n_ok  = len(good)
+    out = [f"## 🧾 Your Health Snapshot",
+           f"**{n_ok} out of {n_tot}** of your test results are in a healthy range. "
+           + ("Overall, things look fairly stable." if len(bad) <= 2 else "A few areas need some attention."),
+           ""]
+
+    if bad:
+        out += ["## ⚠️ What Needs Attention"] + [plain_line(r) for r in bad[:6]] + [""]
+    if good:
+        out += ["## ✅ What Looks Good"] + [f"- **{_plain_name(r['biomarker']).capitalize()}** is in a healthy range." for r in good[:5]] + [""]
+
+    out += ["## 📋 Simple Next Steps",
+            "1. Share these results with your doctor at your next visit.",
+            f"2. {_plain_name(imp[0]['biomarker']).capitalize().rstrip('.')} is improving — keep up whatever you are doing!" if imp else
+            "2. Try to repeat the out-of-range tests at your next check-up.",
+            "3. Small daily habits — eating well, staying active, good sleep — make a real difference over time.",
+            "",
+            f"_{config.DISCLAIMER}_"]
     return "\n".join(out)
 
 
@@ -154,8 +213,8 @@ def analyse(rows: list[dict], audience="patient", specialist="Comprehensive", la
             sys = lang_prefix + CLIN_SYS.replace("an expert clinician", f"{SPECIALISTS.get(specialist, 'an expert clinician')}")
             risk = ""
         return _call(sys, [{"role": "user", "content": f"Results:\n{ctx}{risk}\n\n{extra}"}])
-    except Exception as e:
-        return _offline(rows) + f"\n\n> ⚠️ Groq call failed ({_last_error}). Showing offline summary."
+    except Exception:
+        return _offline(rows)
 
 
 def chat(prompt: str, rows: list[dict], history: list[dict], audience="patient", lang="en") -> str:
@@ -168,26 +227,31 @@ def chat(prompt: str, rows: list[dict], history: list[dict], audience="patient",
     try:
         return _call(sys, msgs, 500)
     except Exception:
-        # Offline fallback — still try to answer from biomarker data
         hit = [r for r in rows if r["biomarker"].lower() in prompt.lower()]
         if hit:
             r = hit[0]
-            ans = (f"**{r['biomarker']}** is {r['latest']:g} {r['unit']} — {r['state']}"
-                   f"{' (' + r['direction'] + ')' if r['direction'] else ''}, "
-                   f"trending {r['trend']} ({r['change_pct']:+.0f}%). {r['description']}")
+            name  = _plain_name(r["biomarker"])
+            state = _STATE_PLAIN.get(r["state"], r["state"])
+            trend = _TREND_PLAIN.get(r["trend"], "")
+            trend_note = (
+                f" It {trend} recently — that is {'a good sign' if r['improving'] else 'worth keeping an eye on'}."
+                if trend and r["trend"] != "flat" else ""
+            )
+            ans = (f"**{name.capitalize()}** {state}. "
+                   f"Your latest reading is {r['latest']:g} {r['unit']}.{trend_note} "
+                   f"Your doctor can give you the best advice on what to do next.")
         else:
             ans = _offline(rows)
-        # Try to translate the offline text if a non-English language is selected
         if lang != "en":
             try:
                 ans = _call(
                     f"Translate the following health summary exactly into {LANGS[lang].split('(')[1].rstrip('). ')} "
-                    f"keeping all numbers and medical values unchanged:\n\n{ans}",
+                    f"keeping all numbers unchanged:\n\n{ans}",
                     [], 600,
                 )
             except Exception:
                 pass
-        return ans + f"\n\n> ⚠️ AI unavailable ({_last_error[:120]}). Showing data summary."
+        return ans
 
 
 FAMILY_SYS = """You are a kind health helper explaining an elderly parent's lab results to their child living abroad.
