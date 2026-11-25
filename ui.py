@@ -88,7 +88,7 @@ label,[data-testid="stWidgetLabel"] *,.stMarkdown p,.stMarkdown li {{color:var(-
 .msg-card.unread{{border-left:4px solid var(--teal);background:var(--mist);}}
 .msg-meta{{font-size:.8rem;color:var(--ink2);margin-bottom:.3rem;}}
 .hero{{background:radial-gradient(1200px 500px at 85% -10%,#12637a 0%,transparent 60%),linear-gradient(135deg,{B['ink']},#08324d);
-border-radius:28px;padding:2.6rem 2.8rem;color:#fff !important;overflow:hidden;position:relative;}}
+border-radius:28px;padding:2.6rem 2.8rem;color:#fff !important;overflow:visible;position:relative;}}
 .hero *{{color:#fff !important;}}
 .hero h1{{color:#fff !important;font-size:clamp(1.8rem,3.5vw,3rem);line-height:1.1;margin:1rem 0 .7rem;font-weight:800;}}
 .hero p{{color:#cfe3ea;font-size:1.05rem;max-width:34rem;}}
