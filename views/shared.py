@@ -63,7 +63,7 @@ def results_explorer(rows: list[dict], key: str):
     row = next(r for r in rows if r["biomarker"] == sel)
     l, r_ = st.columns([2.2, 1])
     with l:
-        st.plotly_chart(charts.trend(row), use_container_width=True, config=charts.CFG, key=f"{key}_trend")
+        st.plotly_chart(charts.trend(row), width="stretch", config=charts.CFG, key=f"{key}_trend")
     with r_:
         st.markdown(ui.range_strip(row["biomarker"], row["latest"], row["unit"], row["ref_low"], row["ref_high"],
                                    row["state"], extra=f"· {row['trend']} {row['change_pct']:+.0f}%"), unsafe_allow_html=True)
@@ -128,7 +128,7 @@ def upload_form(pid: str, key: str, audience: str):
         st.warning("No known biomarkers found. Try a text-based PDF or use manual entry below.")
     date = st.date_input("Collection date", value=(d or pd.Timestamp.today()).date(), key=f"{key}_d")
     ed = st.data_editor(pd.DataFrame(rows or [{"biomarker": "", "value": 0.0, "unit": ""}]),
-                        num_rows="dynamic", use_container_width=True, key=f"{key}_ed",
+                        num_rows="dynamic", width="stretch", key=f"{key}_ed",
                         column_config={"biomarker": st.column_config.TextColumn("Biomarker"),
                                        "value": st.column_config.NumberColumn("Value", format="%g")})
     if st.button(t("analyse"), type="primary", key=f"{key}_go"):

@@ -17,7 +17,7 @@ def console():
         users = db.list_users()
         if users:
             df = pd.DataFrame(users)
-            ev = st.dataframe(df, hide_index=True, use_container_width=True,
+            ev = st.dataframe(df, hide_index=True, width="stretch",
                               on_select="rerun", selection_mode="single-row")
             sel = ev.selection.rows
             if sel:

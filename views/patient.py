@@ -102,7 +102,7 @@ def my_health():
     a, b = st.columns([1, 1.6], gap="large")
     with a:
         ui.section("Health by area")
-        st.plotly_chart(charts.category_radar(rows), use_container_width=True, config=charts.CFG, key="radar")
+        st.plotly_chart(charts.category_radar(rows), width="stretch", config=charts.CFG, key="radar")
     with b:
         ui.section(t("ai_summary"))
         # Pipeline: MRN → biomarker data → to_text() → DeepSeek → human language → display

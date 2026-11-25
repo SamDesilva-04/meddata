@@ -217,7 +217,7 @@ def _simplified(pid: str, df: pd.DataFrame, rows: list[dict], patient: dict):
             unsafe_allow_html=True,
         )
         if not df.empty:
-            st.plotly_chart(_healthomograph(df), use_container_width=True, config=charts.CFG)
+            st.plotly_chart(_healthomograph(df), width="stretch", config=charts.CFG)
         else:
             st.markdown("<div class='card tint muted'>No visit data yet.</div>", unsafe_allow_html=True)
 

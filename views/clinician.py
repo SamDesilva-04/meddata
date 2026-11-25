@@ -45,19 +45,19 @@ def cohort():
     a, b = st.columns([1, 2.2], gap="large")
     with a:
         ui.section("Risk mix")
-        st.plotly_chart(charts.risk_donut(c.Risk.value_counts().to_dict()), use_container_width=True,
+        st.plotly_chart(charts.risk_donut(c.Risk.value_counts().to_dict()), width="stretch",
                         config=charts.CFG, key="donut")
     with b:
         ui.section("Who is out of range, and on what")
         st.markdown(" ".join(ui.pill(k) for k in ("normal", "borderline", "abnormal", "critical")) +
                     "<span class='muted'> &nbsp;latest value per marker</span>", unsafe_allow_html=True)
-        st.plotly_chart(charts.cohort_heatmap(analytics.cohort_matrix(df)), use_container_width=True,
+        st.plotly_chart(charts.cohort_heatmap(analytics.cohort_matrix(df)), width="stretch",
                         config=charts.CFG, key="heat")
 
     ui.section("Priority list")
     order = {"HIGH": 0, "MEDIUM": 1, "LOW": 2}
     c = c.assign(_o=c.Risk.map(order)).sort_values(["_o", "Score"]).drop(columns="_o").reset_index(drop=True)
-    ev = st.dataframe(c, hide_index=True, use_container_width=True, on_select="rerun",
+    ev = st.dataframe(c, hide_index=True, width="stretch", on_select="rerun",
                       selection_mode="single-row",
                       column_config={
                           "Score": st.column_config.ProgressColumn("Score", min_value=0, max_value=100, format="%d"),
@@ -92,7 +92,7 @@ def patient360():
         a, b = st.columns([1, 1.7], gap="large")
         with a:
             ui.section("Health by area")
-            st.plotly_chart(charts.category_radar(rows), use_container_width=True, config=charts.CFG, key="c_radar")
+            st.plotly_chart(charts.category_radar(rows), width="stretch", config=charts.CFG, key="c_radar")
         with b:
             ui.section("AI clinical analysis (DeepSeek)")
             spec = st.segmented_control("Lens", list(agents.SPECIALISTS), default="Comprehensive", key="spec") or "Comprehensive"
