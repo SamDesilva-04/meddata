@@ -1,4 +1,5 @@
 """Patient views: health dashboard, AI chat, add report, notes, inbox."""
+from datetime import date as _date
 import streamlit as st
 import analytics, charts, db, i18n, ui
 from i18n import t
@@ -91,6 +92,33 @@ def my_health():
 
     if not rows:
         return _empty()
+
+    # Next visit banner
+    patient = db.get_patient(pid)
+    appt_str = patient.get("next_appointment") if patient else None
+    lv = db.last_visit(pid)
+    if appt_str:
+        try:
+            import pandas as pd
+            appt = pd.to_datetime(appt_str).date()
+            today = _date.today()
+            days = (appt - today).days
+            if days < 0:
+                icon, msg, col = "⚠️", f"Your appointment was {abs(days)} day{'s' if abs(days)!=1 else ''} ago — please reschedule.", "#E4572E"
+            elif days == 0:
+                icon, msg, col = "📅", "Your appointment is **today**.", "#1E9E6A"
+            elif days <= 7:
+                icon, msg, col = "📅", f"Your next visit is in **{days} day{'s' if days!=1 else ''}** — {appt.strftime('%d %b %Y')}.", "#D99A0B"
+            else:
+                icon, msg, col = "📅", f"Your next visit is on **{appt.strftime('%d %b %Y')}** — {days} days away.", "#0E8F8B"
+            st.markdown(
+                f"<div style='background:{col}18;border-left:3px solid {col};border-radius:8px;"
+                f"padding:.55rem 1rem;margin:.6rem 0;font-size:14px'>"
+                f"{icon} {msg}</div>",
+                unsafe_allow_html=True,
+            )
+        except Exception:
+            pass
 
     S.summary_header(pid, rows)
 
