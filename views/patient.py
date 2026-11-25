@@ -50,11 +50,6 @@ def my_health():
         )
     with mc_col:
         with st.popover("📞 Nearest Medical Centre", use_container_width=True):
-            st.markdown("#### 🚨 Emergency Numbers")
-            st.markdown("**108** · Ambulance (free, 24/7)")
-            st.markdown("**112** · Integrated Emergency Response")
-            st.markdown("**102** · National Ambulance Service")
-            st.divider()
             st.markdown("#### 🔬 Micro Health Laboratories")
             st.markdown("*CAP & JCI (USA) Accredited*")
             st.markdown("Kozhikode, Kerala · Dubai · Doha")
