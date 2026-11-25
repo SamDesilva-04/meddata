@@ -21,17 +21,17 @@ def summary_header(pid: str, rows: list[dict]):
     lv = db.last_visit(pid)
     c0, c1, c2, c3, c4 = st.columns([1.3, 1, 1, 1, 1])
     _score_tip = (
-        "Each biomarker is scored: Normal = 100 · Borderline = 70 · "
-        "Abnormal = 35 · Critical = 0. An improving trend adds 10 pts; "
-        "worsening deducts 10. Final score = average across all biomarkers on file."
+        "A single number from 0 to 100 that summarises all your test results. "
+        "Each result is rated: Healthy = 100 pts, Borderline = 70, Outside range = 35, Critical = 0. "
+        "Results that are improving add a few extra points; results getting worse lose a few. "
+        "The final score is the average across everything tested."
     )
     with c0:
         st.markdown(
-            f"<div style='font-size:12px;color:#8A9BA8;margin-bottom:.3rem'>"
-            f"{ui.esc(t('score'))}"
+            f"<div class='sec' style='margin-bottom:.4rem'>{ui.esc(t('score'))}"
             f"<span class='tip-wrap'><span class='info-sup'>?</span>"
-            f"<span class='tip-box' style='left:0;transform:none'>{ui.esc(_score_tip)}</span></span>"
-            f"</div>"
+            f"<span class='tip-box' style='left:0;transform:none'>{ui.esc(_score_tip)}</span>"
+            f"</span></div>"
             f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}</div>",
             unsafe_allow_html=True,
         )

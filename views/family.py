@@ -205,10 +205,10 @@ def _simplified(pid: str, df: pd.DataFrame, rows: list[dict], patient: dict):
 
     with c2:
         _lhi_tip = (
-            "Each biomarker is scored against its clinical reference range: "
-            "Normal = 100 pts · Borderline = 70 · Abnormal = 35 · Critical = 0. "
-            "An improving trend adds 10 pts; a worsening trend deducts 10. "
-            "The final score is the average across all biomarkers on file, plotted here over time."
+            "This chart shows how your father's overall health has changed across every lab visit. "
+            "Each dot is one visit — green means a good score (75 or above), "
+            "orange means fair (50–74), and red means attention is needed (below 50). "
+            "The line rising over time means health is improving; a falling line means it needs focus."
         )
         st.markdown(
             f"<div class='sec'>{t('healthomograph')}"
