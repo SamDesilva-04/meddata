@@ -17,7 +17,7 @@ _T = {
  "r_admin":     {"en": "Admin", "ml": "അഡ്മിൻ", "ta": "நிர்வாகி", "hi": "व्यवस्थापक"},
  "r_family":   {"en": "Family", "ml": "കുടുംബം", "ta": "குடும்பம்", "hi": "परिवार"},
  "next_visit":  {"en": "Next Visit", "ml": "അടുത്ത സന്ദർശനം", "ta": "அடுத்த வருகை", "hi": "अगली विज़िट"},
- "healthomograph": {"en": "Healthomograph", "ml": "ആരോഗ്യ ഗ്രാഫ്", "ta": "உடல்நல வரைபடம்", "hi": "स्वास्थ्य ग्राफ"},
+ "healthomograph": {"en": "Longitudinal Health Index", "ml": "ദീർഘകാല ആരോഗ്യ സൂചിക", "ta": "நீண்டகால உடல்நல குறியீடு", "hi": "दीर्घकालीन स्वास्थ्य सूचकांक"},
  "simplified":  {"en": "✦ Simplified", "ml": "✦ ലഘൂകൃതം", "ta": "✦ எளிமை", "hi": "✦ सरल"},
  "advanced":    {"en": "⚡ Advanced", "ml": "⚡ വിശദം", "ta": "⚡ மேம்பட்ட", "hi": "⚡ विस्तृत"},
  "my_health":   {"en": "My health", "ml": "എന്റെ ആരോഗ്യം", "ta": "என் உடல்நலம்", "hi": "मेरा स्वास्थ्य"},

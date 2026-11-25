@@ -204,7 +204,18 @@ def _simplified(pid: str, df: pd.DataFrame, rows: list[dict], patient: dict):
                 pass
 
     with c2:
-        st.markdown(f"<div class='sec'>{t('healthomograph')}</div>", unsafe_allow_html=True)
+        _lhi_tip = (
+            "Each biomarker is scored against its clinical reference range: "
+            "Normal = 100 pts · Borderline = 70 · Abnormal = 35 · Critical = 0. "
+            "An improving trend adds 10 pts; a worsening trend deducts 10. "
+            "The final score is the average across all biomarkers on file, plotted here over time."
+        )
+        st.markdown(
+            f"<div class='sec'>{t('healthomograph')}"
+            f"<span class='tip-wrap'><span class='info-sup'>?</span>"
+            f"<span class='tip-box'>{ui.esc(_lhi_tip)}</span></span></div>",
+            unsafe_allow_html=True,
+        )
         if not df.empty:
             st.plotly_chart(_healthomograph(df), use_container_width=True, config=charts.CFG)
         else:

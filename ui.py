@@ -101,6 +101,29 @@ border-radius:28px;padding:2.6rem 2.8rem;color:#fff !important;overflow:hidden;p
 .feat span.i{{background:rgba(143,224,214,.18);color:{B['aqua']} !important;border-radius:8px;padding:.15rem .5rem;font-weight:700;}}
 @keyframes slide{{from{{left:3%}}}}
 .hero .rs-dot{{animation:slide 1.4s cubic-bezier(.2,.8,.2,1) both;}}
+/* ── Info tooltip (? superscript) ───────────────────── */
+.info-sup{{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:14px;height:14px;border-radius:50%;
+    background:#8A9BA8;color:#fff;font-size:9px;font-weight:700;
+    vertical-align:super;cursor:help;margin-left:4px;
+    font-style:normal;line-height:1;flex-shrink:0;
+}}
+.tip-wrap{{position:relative;display:inline-block;}}
+.tip-box{{
+    display:none;position:absolute;bottom:130%;left:50%;
+    transform:translateX(-50%);background:#1a2e3d;color:#e8f0f5;
+    padding:9px 13px;border-radius:7px;font-size:12px;line-height:1.55;
+    width:300px;z-index:9999;white-space:normal;
+    box-shadow:0 6px 20px rgba(0,0,0,0.28);pointer-events:none;
+    font-weight:400;
+}}
+.tip-box::after{{
+    content:'';position:absolute;top:100%;left:50%;
+    transform:translateX(-50%);border:6px solid transparent;
+    border-top-color:#1a2e3d;
+}}
+.tip-wrap:hover .tip-box{{display:block;}}
 </style>
 """
 

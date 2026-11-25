@@ -20,9 +20,19 @@ def summary_header(pid: str, rows: list[dict]):
     n_imp = sum(bool(r["improving"]) for r in rows)
     lv = db.last_visit(pid)
     c0, c1, c2, c3, c4 = st.columns([1.3, 1, 1, 1, 1])
+    _score_tip = (
+        "Each biomarker is scored: Normal = 100 · Borderline = 70 · "
+        "Abnormal = 35 · Critical = 0. An improving trend adds 10 pts; "
+        "worsening deducts 10. Final score = average across all biomarkers on file."
+    )
+    _score_label = (
+        f"{t('score')}"
+        f"<span class='tip-wrap'><span class='info-sup'>?</span>"
+        f"<span class='tip-box'>{ui.esc(_score_tip)}</span></span>"
+    )
     with c0:
         st.markdown(f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}"
-                    f"<div class='muted' style='text-align:center'>{t('score')}</div></div>", unsafe_allow_html=True)
+                    f"<div class='muted' style='text-align:center'>{_score_label}</div></div>", unsafe_allow_html=True)
     c1.markdown(ui.kpi(t("risk"), risk.title(), analytics.glycaemic_band(rows), RISK[risk]), unsafe_allow_html=True)
     c2.markdown(ui.kpi(t("in_range"), f"{n_ok}/{len(rows)}", "markers", "#1E9E6A"), unsafe_allow_html=True)
     c3.markdown(ui.kpi(t("attention"), n_bad, "abnormal or critical", "#E4572E" if n_bad else None), unsafe_allow_html=True)
