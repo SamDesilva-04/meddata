@@ -74,7 +74,8 @@ def _providers() -> list[tuple[OpenAI, str, str]]:
             default_headers={"HTTP-Referer": "https://microhealthcare.com", "X-Title": "MHL MEDDATA"},
         )
         for m in ["meta-llama/llama-3.1-70b-instruct:free", "meta-llama/llama-3.1-8b-instruct:free",
-                  "google/gemma-2-9b-it:free", "mistralai/mistral-7b-instruct:free"]:
+                  "google/gemma-2-9b-it:free", "mistralai/mistral-nemo:free",
+                  "qwen/qwen-2.5-7b-instruct:free"]:
             out.append((c, m, f"OpenRouter/{m}"))
     return out
 

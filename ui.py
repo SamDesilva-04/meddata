@@ -138,9 +138,12 @@ def pill(state: str, text: str | None = None) -> str:
     return (f"<span class='pill' style='background:{s['color']}1A;color:{s['color']}'>"
             f"{s['icon']} {esc(text or s['label'])}</span>")
 
-def kpi(label, value, sub="", color=None) -> str:
+def kpi(label, value, sub="", color=None, tip="") -> str:
     st_ = f" style='color:{color}'" if color else ""
-    return f"<div class='kpi'><div class='l'>{esc(label)}</div><div class='v'{st_}>{value}</div><div class='s'>{sub}</div></div>"
+    tip_html = (f"<span class='tip-wrap'><span class='info-sup'>?</span>"
+                f"<span class='tip-box'>{esc(tip)}</span></span>") if tip else ""
+    return (f"<div class='kpi'><div class='l'>{esc(label)}{tip_html}</div>"
+            f"<div class='v'{st_}>{value}</div><div class='s'>{esc(sub)}</div></div>")
 
 def section(title: str):
     st.markdown(f"<div class='sec'>{esc(title)}</div>", unsafe_allow_html=True)

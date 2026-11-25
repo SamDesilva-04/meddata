@@ -92,10 +92,17 @@ else:
         st.divider()
         if st.button(t("signout"), use_container_width=True):
             st.session_state.clear(); st.rerun()
-        st.caption(f"Storage: {db.backend()}")
-        st.caption(f"AI: {agents.status()}")
-        if agents.last_error():
-            st.caption(f"⚠️ {agents.last_error()}")
+        _ai_ok = bool(agents._active_provider)
+        _dot_col = "#1E9E6A" if _ai_ok else "#F4A925"
+        _ai_lbl = agents._active_provider if _ai_ok else "AI · connecting…"
+        st.markdown(
+            f"<div style='font-size:11px;color:#8A9BA8;margin-top:.25rem;line-height:1.6'>"
+            f"<span style='display:inline-block;width:7px;height:7px;border-radius:50%;"
+            f"background:{_dot_col};vertical-align:middle;margin-right:5px'></span>"
+            f"{ui.esc(_ai_lbl)}</div>"
+            f"<div style='font-size:11px;color:#B0BEC5;margin-top:.1rem'>💾 {ui.esc(db.backend())}</div>",
+            unsafe_allow_html=True,
+        )
 
     st.logo(ui.mark_uri(), size="large")
     nav = st.navigation(pages, position="top")

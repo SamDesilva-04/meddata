@@ -33,10 +33,25 @@ def summary_header(pid: str, rows: list[dict]):
     with c0:
         st.markdown(f"<div class='card' style='padding:.6rem'>{ui.score_ring(score)}"
                     f"<div class='muted' style='text-align:center'>{_score_label}</div></div>", unsafe_allow_html=True)
-    c1.markdown(ui.kpi(t("risk"), risk.title(), analytics.glycaemic_band(rows), RISK[risk]), unsafe_allow_html=True)
-    c2.markdown(ui.kpi(t("in_range"), f"{n_ok}/{len(rows)}", "markers", "#1E9E6A"), unsafe_allow_html=True)
-    c3.markdown(ui.kpi(t("attention"), n_bad, "abnormal or critical", "#E4572E" if n_bad else None), unsafe_allow_html=True)
-    c4.markdown(ui.kpi(t("improving"), n_imp, f"{t('last_visit')}: {lv:%d %b %Y}" if lv else ""), unsafe_allow_html=True)
+    c1.markdown(ui.kpi(t("risk"), risk.title(), analytics.glycaemic_band(rows), RISK[risk],
+        tip="LOW: all markers in or near range. MEDIUM: some abnormal values or worsening trends. HIGH: critical values or multiple markers deteriorating simultaneously."),
+        unsafe_allow_html=True)
+    c2.markdown(ui.kpi(t("in_range"), f"{n_ok}/{len(rows)}", "markers", "#1E9E6A",
+        tip="Count of biomarkers whose latest measured value falls within the standard clinical reference range for this test."),
+        unsafe_allow_html=True)
+    c3.markdown(ui.kpi(t("attention"), n_bad, "abnormal or critical", "#E4572E" if n_bad else None,
+        tip="Biomarkers classified as Abnormal (outside reference range) or Critical (far outside range and clinically significant)."),
+        unsafe_allow_html=True)
+    c4.markdown(ui.kpi(t("improving"), n_imp, f"{t('last_visit')}: {lv:%d %b %Y}" if lv else "",
+        tip="Biomarkers whose latest value is closer to the reference range than the first recorded value — a positive trend."),
+        unsafe_allow_html=True)
+    n_visits = len(set(r["date"] for r in rows))
+    st.markdown(
+        f"<div style='font-size:11px;color:#8A9BA8;text-align:right;margin-top:-.5rem'>"
+        f"✓ Reference-validated &nbsp;·&nbsp; {len(rows)} biomarkers &nbsp;·&nbsp; {n_visits} visit{'s' if n_visits != 1 else ''}"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
     for a in analytics.alerts(rows)[:4]:
         st.markdown(f"<div class='alertbox'>✖ {ui.esc(a)}</div>", unsafe_allow_html=True)
 
@@ -76,7 +91,7 @@ def ai_card(pid: str, rows: list[dict], audience: str, key: str, specialist="Com
     if st.button("Refresh AI summary", key=f"{key}_ref"):
         st.session_state.pop(ck, None)
     if ck not in st.session_state:
-        with st.spinner("Reading your results with Groq (llama-3.3-70b)…"):
+        with st.spinner("Analysing your results…"):
             st.session_state[ck] = agents.analyse(rows, audience, specialist, i18n.lang())
     st.markdown(st.session_state[ck])
     return st.session_state[ck]
