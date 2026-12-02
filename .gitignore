@@ -1,4 +1,5 @@
 .env
+.streamlit/secrets.toml
 *.db
 __pycache__/
 *.pyc
@@ -7,3 +8,19 @@ __pycache__/
 *.pptx
 .claude/
 assets/logo.png
+
+# Scratch / local-only
+-w
+tmp_*
+probe_*.py
+SESSION_NOTES.md
+CLAUDE.md
+db_ec2.py
+ZIP/
+
+# Screenshots / dev captures
+shots/
+screenshot_*.png
+flask_*.png
+take_screenshot*.py
+take_all_screenshots.py

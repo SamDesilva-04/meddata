@@ -9,7 +9,7 @@ st.set_page_config(
     page_title="MHL MEDDATA",
     page_icon="🧪",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # collapsed on mobile, expanded on desktop
 )
 
 import agents, config, db, i18n, ui
@@ -54,17 +54,19 @@ else:
             _p(patient.notes,      t("notes"),         "🎙️", "notes"),
         ],
         "clinician": [
-            _p(clinician.cohort,    t("cohort"),          "📊", "cohort"),
-            _p(clinician.patient360, t("patient360"),     "🩺", "p360"),
-            _p(clinician.messaging, "Secure Messaging",   "🔒", "messages"),
-            _p(clinician.add_report, t("new_report"),     "📄", "report"),
+            _p(clinician.cohort,          t("cohort"),          "📊", "cohort"),
+            _p(clinician.pending_reviews, "Pending reviews",     "📝", "reviews"),
+            _p(clinician.patient360,      t("patient360"),      "🩺", "p360"),
+            _p(clinician.messaging,       "Secure Messaging",   "🔒", "messages"),
+            _p(clinician.add_report,      t("new_report"),      "📄", "report"),
         ],
         "admin": [
-            _p(clinician.cohort,    t("cohort"),          "📊", "cohort"),
-            _p(clinician.patient360, t("patient360"),     "🩺", "p360"),
-            _p(clinician.messaging, "Secure Messaging",   "🔒", "messages"),
-            _p(admin.console,       t("admin"),           "⚙️", "admin"),
-            _p(clinician.add_report, t("new_report"),     "📄", "report"),
+            _p(clinician.cohort,          t("cohort"),          "📊", "cohort"),
+            _p(clinician.pending_reviews, "Pending reviews",     "📝", "reviews"),
+            _p(clinician.patient360,      t("patient360"),      "🩺", "p360"),
+            _p(clinician.messaging,       "Secure Messaging",   "🔒", "messages"),
+            _p(admin.console,             t("admin"),           "⚙️", "admin"),
+            _p(clinician.add_report,      t("new_report"),      "📄", "report"),
         ],
         "family": [
             _p(family.family_home, "Dad's Health", "👨‍👦", "family"),
@@ -89,8 +91,17 @@ else:
                 )
         st.divider()
         st.caption(t("language")); i18n.picker()
+        ui.dark_mode_toggle()
+        if user["role"] == "clinician":
+            ui.shortcuts_panel()
         st.divider()
         if st.button(t("signout"), use_container_width=True):
+            try:
+                import s3_logger
+                s3_logger.log_event("logout", user.get("email", ""), role=user.get("role", ""))
+                db.log_audit(user.get("email", ""), "logout")
+            except Exception:
+                pass
             st.session_state.clear(); st.rerun()
         _ai_ok  = bool(agents._active_provider)
         _dot    = "#1E9E6A" if _ai_ok else "#F4A925"
@@ -108,7 +119,8 @@ else:
             unsafe_allow_html=True,
         )
 
-    st.logo(ui.mark_uri(), size="large")
-    nav = st.navigation(pages, position="top")
+    _dark = st.session_state.get("dark_mode", False)
+    st.logo(ui.tekno_logo_uri(_dark), size="large")
+    nav = st.navigation(pages, position="sidebar")
     nav.run()
     ui.footer()

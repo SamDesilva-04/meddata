@@ -112,6 +112,61 @@ _AREAS = [("Eyes (retinopathy)", ["HbA1c", "Fasting Glucose"], "a yearly dilated
           ("Heart and circulation", ["LDL Cholesterol", "Triglycerides", "HDL Cholesterol", "Total Cholesterol"], "a blood pressure and lipid review"),
           ("Liver", ["ALT", "AST"], "a liver enzyme re-check")]
 
+# ── Multi-biomarker correlation detection ──────────────
+# Patterns are (name, description, matcher(by_name_dict) -> bool)
+_CORRELATIONS = [
+    ("Metabolic syndrome pattern",
+     "Blood sugar, blood fats and good-cholesterol are moving together — a classic insulin-resistance cluster. "
+     "Worth a lifestyle review (diet + exercise) and a cardiovascular risk check.",
+     lambda by: _bad(by, "HbA1c") and _bad(by, "Triglycerides") and _low(by, "HDL Cholesterol")),
+
+    ("Non-alcoholic fatty liver pattern",
+     "Liver enzymes are elevated alongside high triglycerides — this combination often points to fatty liver. "
+     "An abdominal ultrasound is usually the next step.",
+     lambda by: (_bad(by, "ALT") or _bad(by, "AST")) and _bad(by, "Triglycerides")),
+
+    ("Iron-deficiency anaemia pattern",
+     "Hemoglobin is low together with low iron stores — likely iron-deficiency anaemia. "
+     "Diet review plus iron supplementation is typically indicated.",
+     lambda by: _low(by, "Hemoglobin") and _low(by, "Ferritin")),
+
+    ("Chronic kidney function decline",
+     "Kidney filtration is dropping while creatinine is rising — monitor closely and avoid NSAID painkillers. "
+     "A nephrology referral may be appropriate.",
+     lambda by: _low(by, "eGFR") and _bad(by, "Creatinine")),
+
+    ("Cardiovascular risk cluster",
+     "Bad cholesterol is elevated together with high triglycerides and low good-cholesterol — "
+     "this combination raises heart-disease risk. Statin review recommended.",
+     lambda by: _bad(by, "LDL Cholesterol") and _bad(by, "Triglycerides") and _low(by, "HDL Cholesterol")),
+]
+
+
+def _bad(by: dict, name: str) -> bool:
+    r = by.get(name)
+    return bool(r and r["state"] in ("abnormal", "critical", "borderline"))
+
+
+def _low(by: dict, name: str) -> bool:
+    """Elevated OR depressed depending on marker — _bad handles both since state is state-based."""
+    r = by.get(name)
+    return bool(r and r["state"] in ("abnormal", "critical", "borderline"))
+
+
+def correlation_hints(rows: list[dict]) -> list[dict]:
+    """Return list of detected clinical patterns with description and triggering markers."""
+    by = {r["biomarker"]: r for r in rows}
+    out = []
+    for name, desc, check in _CORRELATIONS:
+        try:
+            if check(by):
+                markers = [m for m in by if _bad(by, m)]
+                out.append({"pattern": name, "description": desc, "markers": markers[:5]})
+        except Exception:
+            continue
+    return out
+
+
 def risk_signals(rows: list[dict]) -> str:
     by = {r["biomarker"]: r for r in rows}
     out = []

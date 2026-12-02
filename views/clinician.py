@@ -134,5 +134,60 @@ def add_report():
         st.caption("Choose a patient or enter a new MRN to continue.")
 
 
+def pending_reviews():
+    """Review queue: external uploads + upcoming appointments."""
+    import notifier
+    st.title("Pending reviews")
+
+    ui.section("📎 External reports to review")
+    try:
+        ext = db.external_uploads(100)
+    except Exception:
+        ext = []
+    if not ext:
+        st.info("No external reports uploaded by patients yet.")
+    else:
+        st.markdown(f"<div class='muted'>{len(ext)} external upload batch(es) from patients. "
+                    f"These are not MHL-issued reports — review and reconcile.</div>",
+                    unsafe_allow_html=True)
+        for e in ext[:30]:
+            patient = db.get_patient(e["patient_id"])
+            users = db._rows("SELECT name FROM users WHERE patient_id=? AND role='patient'",
+                             (e["patient_id"],))
+            name = users[0]["name"] if users else e["patient_id"]
+            c1, c2 = st.columns([5, 1])
+            c1.markdown(
+                f"<div class='card tint' style='border-left:3px solid #D99A0B;margin:.4rem 0'>"
+                f"<b>{ui.esc(name)}</b> · MRN {e['patient_id']} · "
+                f"collection {e['date']} · {e['n']} marker(s)<br>"
+                f"<span class='muted' style='font-size:12.5px'>"
+                f"📊 {ui.esc(e.get('biomarkers', ''))}</span>"
+                f"</div>", unsafe_allow_html=True)
+            if c2.button("Open in 360", key=f"ext_{e['patient_id']}_{e['date']}",
+                         use_container_width=True):
+                st.session_state["p360"] = e["patient_id"]
+                st.switch_page("Patient 360") if False else st.rerun()
+
+    st.divider()
+    ui.section("📅 Upcoming appointments (next 7 days)")
+    appts = notifier.upcoming_appointments(7)
+    if not appts:
+        st.info("No appointments in the next 7 days.")
+    else:
+        for p in appts:
+            when = "today" if p["days_away"] == 0 else "tomorrow" if p["days_away"] == 1 else f"in {p['days_away']} days"
+            col_badge = "#E4572E" if p["days_away"] <= 1 else "#D99A0B" if p["days_away"] <= 3 else "#0E8F8B"
+            c1, c2 = st.columns([5, 1])
+            c1.markdown(
+                f"<div class='card tint' style='border-left:3px solid {col_badge};margin:.3rem 0'>"
+                f"<b>{ui.esc(p.get('name', p['patient_id']))}</b> · MRN {p['patient_id']}<br>"
+                f"<span class='muted'>📅 {p['next_appointment']} ({when})"
+                f"{' · 📧 ' + p['email'] if p.get('email') else ''}</span>"
+                f"</div>", unsafe_allow_html=True)
+            if c2.button("Open", key=f"appt_{p['patient_id']}", use_container_width=True):
+                st.session_state["p360"] = p["patient_id"]
+                st.rerun()
+
+
 def messaging():
     clinician_messaging()

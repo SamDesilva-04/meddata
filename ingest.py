@@ -49,6 +49,14 @@ def parse_text(text: str) -> list[dict]:
             break
     return list(found.values())
 
+_MHL_MARKERS = re.compile(r"(micro\s*health|\bMHL\b|microhealthcare\.com)", re.I)
+
+
+def is_mhl_report(text: str) -> bool:
+    """True if the PDF text contains MHL branding/lab identifiers."""
+    return bool(text and _MHL_MARKERS.search(text))
+
+
 def from_pdf(data: bytes, name: str = "") -> tuple[list[dict], datetime | None, str]:
     text = pdf_text(data) if name.lower().endswith(".pdf") else data.decode("utf-8", "ignore")
     return parse_text(text), find_date(text), text

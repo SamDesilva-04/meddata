@@ -3,7 +3,7 @@ from datetime import date as _date
 import streamlit as st
 import analytics, charts, db, i18n, ui
 from i18n import t
-from report import build_pdf
+from report import build_pdf, build_clinical_pdf
 from views import shared as S
 from views.messages import patient_inbox
 
@@ -104,17 +104,15 @@ def my_health():
             today = _date.today()
             days = (appt - today).days
             if days < 0:
-                icon, msg, col = "⚠️", f"Your appointment was <b>{abs(days)} day{'s' if abs(days)!=1 else ''} ago</b> — please reschedule.", "#E4572E"
+                icon, msg, cls = "⚠️", f"Your appointment was <b>{abs(days)} day{'s' if abs(days)!=1 else ''} ago</b> — please reschedule.", "urgent"
             elif days == 0:
-                icon, msg, col = "📅", "Your appointment is <b>today</b>.", "#1E9E6A"
+                icon, msg, cls = "📅", "Your appointment is <b>today</b>.", "today"
             elif days <= 7:
-                icon, msg, col = "📅", f"Your next visit is in <b>{days} day{'s' if days!=1 else ''}</b> — {appt.strftime('%d %b %Y')}.", "#D99A0B"
+                icon, msg, cls = "📅", f"Your next visit is in <b>{days} day{'s' if days!=1 else ''}</b> — {appt.strftime('%d %b %Y')}.", "soon"
             else:
-                icon, msg, col = "📅", f"Your next visit is on <b>{appt.strftime('%d %b %Y')}</b> — {days} days away.", "#0E8F8B"
+                icon, msg, cls = "📅", f"Your next visit is on <b>{appt.strftime('%d %b %Y')}</b> — {days} days away.", ""
             st.markdown(
-                f"<div style='background:{col}18;border-left:3px solid {col};border-radius:8px;"
-                f"padding:.55rem 1rem;margin:.6rem 0;font-size:14px'>"
-                f"{icon} {msg}</div>",
+                f"<div class='appt-banner {cls}'>{icon} {msg}</div>",
                 unsafe_allow_html=True,
             )
         except Exception:
@@ -131,8 +129,15 @@ def my_health():
         # Pipeline: MRN → biomarker data → to_text() → DeepSeek → human language → display
         with st.container(border=True):
             text = S.ai_card(pid, rows, "patient", "pat_ai")
-        st.download_button("Download my report (PDF)", build_pdf(pid, rows, text, "My health report"),
-                           file_name=f"{pid}_report.pdf", mime="application/pdf")
+        d1, d2 = st.columns(2)
+        d1.download_button("📄 My health report (PDF)", build_pdf(pid, rows, text, "My health report"),
+                           file_name=f"{pid}_report.pdf", mime="application/pdf",
+                           use_container_width=True)
+        d2.download_button("🩺 Clinical summary (for specialist)",
+                           build_clinical_pdf(pid, rows),
+                           file_name=f"{pid}_clinical.pdf", mime="application/pdf",
+                           use_container_width=True,
+                           help="Compact one-pager with clinical detail — give this to a doctor outside MHL.")
 
     S.results_explorer(rows, "pat")
 

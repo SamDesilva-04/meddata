@@ -7,4 +7,11 @@ textColor = "#0B2A43"
 font = "sans serif"
 
 [server]
-headless = false
+headless = true
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

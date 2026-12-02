@@ -1,0 +1,3080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MHL MEDDATA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a2e;--ink2:#6b7280;--ink3:#9ca3af;
+  --teal:#0E8F8B;--teal-d:#0A6E6B;--teal-lt:#e6f5f4;
+  --amber:#D99A0B;--amber-lt:#fdf6e3;
+  --red:#E4572E;--red-lt:#fdf0ec;
+  --green:#1E9E6A;--green-lt:#e6f7f0;
+  --bg:#f8f9fb;--white:#fff;
+  --border:#e8ecef;--border2:#f0f2f5;
+  --sb-bg:#ffffff;--sb-text:#1a1a2e;--topbar-bg:#ffffff;
+  --sidebar-w:240px;--sidebar-w-col:68px;
+  --radius:12px;--radius-sm:8px;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+
+/* ── DARK MODE ── */
+body.dark{
+  --ink:#e8eaf0;--ink2:#9ca3af;--ink3:#6b7280;
+  --bg:#0f1117;--white:#1a1d27;
+  --border:#2a2d3a;--border2:#1f2230;
+  --teal-lt:#0d2e2d;--amber-lt:#2a200a;--red-lt:#2a150f;--green-lt:#0a2318;
+  --sb-bg:#13161f;--sb-text:#e8eaf0;--topbar-bg:#13161f;
+}
+body.dark .nav-side{background:var(--sb-bg);border-color:var(--border)}
+body.dark .topbar{background:var(--topbar-bg);border-color:var(--border)}
+body.dark .card{background:var(--white);border-color:var(--border)}
+body.dark .login-card{background:var(--white);border-color:var(--border)}
+body.dark input,body.dark select,body.dark textarea{background:var(--bg);border-color:var(--border);color:var(--ink)}
+body.dark .sb-user{border-color:var(--border)}
+body.dark .sb-controls{border-color:var(--border)}
+body.dark .kpi-card{background:var(--white);border-color:var(--border)}
+
+/* ── SIDEBAR CONTROLS (theme + language) ── */
+.sb-controls{padding:.6rem .75rem;border-top:1px solid var(--border)}
+.sb-ctrl-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem}
+.sb-ctrl-label{font-size:.68rem;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+/* theme toggle */
+.theme-toggle{position:relative;width:36px;height:20px;cursor:pointer}
+.theme-toggle input{opacity:0;width:0;height:0;position:absolute}
+.theme-track{position:absolute;inset:0;background:var(--border);border-radius:999px;transition:.2s}
+.theme-track::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.theme-toggle input:checked+.theme-track{background:var(--teal)}
+.theme-toggle input:checked+.theme-track::before{transform:translateX(16px)}
+/* lang pills */
+.lang-pills{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.1rem}
+.lang-pill{font-size:.65rem;font-weight:600;padding:.18rem .45rem;border-radius:999px;border:1.5px solid var(--border);background:transparent;color:var(--ink2);cursor:pointer;transition:.12s;line-height:1.4}
+.lang-pill.active{border-color:var(--teal);color:var(--teal-d);background:var(--teal-lt)}
+
+/* ── VIEWS ── */
+.view{display:none}
+.view.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* ══════════════════════════════════════
+   LOGIN
+══════════════════════════════════════ */
+#v-login.active{flex-direction:row;min-height:100vh}
+.login-left{
+  flex:0 0 420px;
+  background:linear-gradient(160deg,#0a6e6b 0%,#063f3d 100%);
+  color:#fff;padding:3rem 2.5rem;
+  display:flex;flex-direction:column;gap:1.6rem;
+}
+.login-logo{display:flex;align-items:center;gap:.7rem}
+.login-logo svg{width:38px;height:38px}
+.login-logo-text strong{display:block;font-size:1rem;font-weight:800;letter-spacing:-.01em}
+.login-logo-text span{font-size:.72rem;opacity:.65}
+.login-headline{font-size:1.9rem;font-weight:800;line-height:1.15;letter-spacing:-.03em}
+.login-sub{font-size:.88rem;opacity:.7;line-height:1.6}
+.login-badges{display:flex;gap:.5rem;flex-wrap:wrap}
+.lbadge{font-size:.7rem;font-weight:600;padding:.2rem .6rem;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:rgba(255,255,255,.85)}
+.login-strips{display:flex;flex-direction:column;gap:.45rem}
+.lstrip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:.5rem .85rem;display:flex;align-items:center;justify-content:space-between;font-size:.8rem}
+.lstrip-name{opacity:.7}.lstrip-val{font-weight:700}.lstrip-status{font-size:.68rem;font-weight:600;padding:.12rem .45rem;border-radius:999px}
+.ls-abn{background:rgba(228,87,46,.2);color:#f9b89f}
+.ls-bord{background:rgba(217,154,11,.2);color:#f5d47e}
+.ls-norm{background:rgba(30,158,106,.2);color:#86efbf}
+.login-feats{display:flex;flex-direction:column;gap:.75rem;margin-top:.3rem}
+.lfeat{display:flex;align-items:flex-start;gap:.65rem;font-size:.82rem;opacity:.8;line-height:1.5}
+.lfeat-i{flex-shrink:0;width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.75rem}
+.login-footer-txt{margin-top:auto;font-size:.7rem;opacity:.35}
+
+.login-right{flex:1;display:flex;align-items:center;justify-content:center;padding:2.5rem 2rem}
+.login-box{width:100%;max-width:400px}
+.login-lang{display:flex;gap:.35rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.llang{font-size:.72rem;font-weight:500;padding:.2rem .55rem;border-radius:999px;border:1.5px solid var(--border);background:var(--white);color:var(--ink2);cursor:pointer;transition:.12s}
+.llang.active{border-color:var(--teal);color:var(--teal-d);background:var(--teal-lt)}
+.login-card{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.lc-top{height:4px}
+.lc-body{padding:2rem}
+.role-tabs-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.3rem;margin-bottom:1.4rem}
+.rtab{display:flex;flex-direction:column;align-items:center;gap:.18rem;padding:.4rem .2rem;border-radius:7px;border:none;background:transparent;font-family:'Inter',sans-serif;font-size:.68rem;font-weight:600;color:var(--ink2);cursor:pointer;transition:.12s}
+.rtab .ri{font-size:1rem}
+.rtab.active{background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.lc-heading{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.2rem}
+.lc-sub{font-size:.82rem;color:var(--ink2);margin-bottom:1.3rem}
+.form-tabs{display:flex;border-bottom:2px solid var(--border);margin-bottom:1.2rem}
+.ftab{font-size:.85rem;font-weight:600;padding:.45rem 1rem;border:none;background:transparent;font-family:'Inter',sans-serif;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.12s}
+.ftab.active{color:var(--teal-d);border-bottom-color:var(--teal)}
+.field{margin-bottom:.95rem}
+.field label{display:block;font-size:.75rem;font-weight:600;color:var(--ink2);margin-bottom:.35rem}
+.field input{width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:.88rem;color:var(--ink);background:var(--bg);outline:none;transition:.12s}
+.field input:focus{border-color:var(--teal);background:var(--white);box-shadow:0 0 0 3px rgba(14,143,139,.1)}
+.field-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem}
+.field-top label{margin-bottom:0}
+.forgot{font-size:.75rem;font-weight:600;color:var(--teal);text-decoration:none}
+.btn-login{width:100%;padding:.72rem;border:none;border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:.9rem;font-weight:700;color:#fff;cursor:pointer;margin-top:.2rem;transition:.12s;letter-spacing:.01em}
+.btn-login:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.demo-block{margin-top:1rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.7rem .85rem}
+.demo-block p{font-size:.72rem;color:var(--ink2);font-weight:600;margin-bottom:.45rem}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.demo-btn{font-size:.72rem;font-weight:500;padding:.35rem .55rem;border-radius:6px;border:1.5px solid var(--border);background:var(--white);color:var(--ink);cursor:pointer;text-align:left;transition:.12s;line-height:1.3}
+.demo-btn span{display:block;color:var(--ink2);font-size:.64rem}
+.demo-btn:hover{border-color:var(--teal);color:var(--teal-d)}
+.panel{display:none}.panel.active{display:block}
+
+/* ══════════════════════════════════════
+   APP SHELL (post-login)
+══════════════════════════════════════ */
+.app-shell{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--white);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:100;
+  transition:width .2s;overflow:hidden;
+}
+.sidebar.collapsed{width:var(--sidebar-w-col)}
+.sb-top{padding:1.2rem 1rem 0;display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.sb-logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;overflow:hidden;white-space:nowrap}
+.sb-logo svg{flex-shrink:0;width:28px;height:28px}
+.sb-logo-text{font-size:.85rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.sb-logo-sub{font-size:.6rem;color:var(--ink2);font-weight:500}
+.sb-collapse{border:none;background:transparent;cursor:pointer;padding:.3rem;border-radius:6px;color:var(--ink2);display:flex;align-items:center;flex-shrink:0}
+.sb-collapse:hover{background:var(--bg)}
+.sb-search{margin:1rem .75rem .5rem;position:relative}
+.sb-search input{width:100%;padding:.45rem .75rem .45rem 2rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Inter',sans-serif;font-size:.8rem;color:var(--ink);background:var(--bg);outline:none;white-space:nowrap;overflow:hidden}
+.sb-search input:focus{border-color:var(--teal)}
+.sb-search-icon{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:var(--ink3)}
+.sb-nav{flex:1;padding:.25rem .5rem;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:.7rem;padding:.55rem .6rem;border-radius:var(--radius-sm);cursor:pointer;color:var(--ink2);font-size:.85rem;font-weight:500;transition:.12s;white-space:nowrap;user-select:none;position:relative}
+.nav-item:hover{background:var(--bg);color:var(--ink)}
+.nav-item.active{background:var(--teal-lt);color:var(--teal-d);font-weight:600}
+.nav-item .ni{flex-shrink:0;width:18px;text-align:center}
+.nav-item .ni svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-item .nl{overflow:hidden}
+.nav-item .nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:.6rem;font-weight:700;padding:.08rem .4rem;border-radius:999px;flex-shrink:0}
+.nav-sub{padding-left:2.1rem;display:none}
+.nav-sub.open{display:block}
+.nav-sub-item{padding:.38rem .6rem;border-radius:var(--radius-sm);cursor:pointer;color:var(--ink2);font-size:.8rem;transition:.12s;white-space:nowrap}
+.nav-sub-item:hover{background:var(--bg);color:var(--ink)}
+.nav-sub-item.active{color:var(--teal-d);font-weight:600}
+.nav-divider{height:1px;background:var(--border);margin:.4rem .5rem}
+.sb-user{padding:.85rem .75rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:.65rem;overflow:hidden;white-space:nowrap}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal-d));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.sb-user-info{flex:1;overflow:hidden}
+.sb-user-name{font-size:.8rem;font-weight:600;color:var(--ink)}
+.sb-user-role{font-size:.65rem;color:var(--ink2)}
+.sb-user-badge{font-size:.6rem;font-weight:700;padding:.08rem .4rem;border-radius:999px;background:var(--teal-lt);color:var(--teal-d)}
+
+/* MAIN AREA */
+.main-area{flex:1;margin-left:var(--sidebar-w);padding:0;transition:margin-left .2s;min-width:0}
+.sidebar.collapsed~.main-area,.sidebar.collapsed+.main-area{margin-left:var(--sidebar-w-col)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.75rem;background:rgba(248,249,251,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--ink)}
+.topbar-actions{display:flex;align-items:center;gap:.7rem}
+.tb-search{display:flex;align-items:center;gap:.5rem;background:var(--white);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.38rem .75rem;font-size:.82rem;color:var(--ink2)}
+.tb-search input{border:none;background:transparent;outline:none;font-family:'Inter',sans-serif;font-size:.82rem;color:var(--ink);width:160px}
+.tb-btn{width:32px;height:32px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);position:relative;transition:.12s}
+.tb-btn:hover{border-color:var(--teal);color:var(--teal)}
+.tb-notif-dot{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--white)}
+
+/* PAGE CONTENT */
+.page-content{padding:1.75rem;display:none}
+.page-content.active{display:block}
+
+/* KPI CARDS */
+.kpi-row{display:grid;gap:1rem;margin-bottom:1rem}
+.kpi-row-3{grid-template-columns:repeat(3,1fr)}
+.kpi-row-4{grid-template-columns:repeat(4,1fr)}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.4rem;position:relative;overflow:visible}
+.kpi-label{font-size:.78rem;color:var(--ink2);font-weight:500;margin-bottom:.5rem}
+.kpi-value{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1;margin-bottom:.3rem;display:flex;align-items:flex-end;gap:.4rem}
+.kpi-value small{font-size:.85rem;font-weight:500;color:var(--ink2);letter-spacing:0}
+.kpi-change{font-size:.75rem;font-weight:600;display:flex;align-items:center;gap:.25rem}
+.kpi-change.up{color:var(--green)}.kpi-change.down{color:var(--red)}.kpi-change.neu{color:var(--amber)}
+.kpi-sub{font-size:.72rem;color:var(--ink3);margin-top:.25rem}
+.kpi-link{font-size:.75rem;font-weight:600;color:var(--teal);text-decoration:none;display:inline-flex;align-items:center;gap:.2rem;margin-top:.8rem}
+.kpi-link:hover{color:var(--teal-d)}
+
+/* ── INLINE SUPERSCRIPT INFO BUBBLE ── */
+.tip-sup{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--border);color:var(--ink3);font-size:.58rem;font-weight:700;font-style:italic;cursor:default;vertical-align:super;margin-left:3px;line-height:1;transition:.15s;position:relative;top:-1px;user-select:none;z-index:5}
+.tip-sup:hover{background:var(--teal);color:#fff}
+.tip-sup .tip-pop{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 7px);width:220px;background:#1f2937;color:#fff !important;border-radius:9px;padding:.6rem .8rem;font-size:.74rem;font-weight:400;font-style:normal;line-height:1.6;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none;white-space:normal;text-align:left}
+.tip-sup .tip-pop *{color:#fff !important}
+.tip-sup .tip-pop::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1f2937}
+.tip-sup .tip-pop.down{bottom:auto;top:calc(100% + 7px)}
+.tip-sup .tip-pop.down::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1f2937}
+.tip-sup:hover .tip-pop{display:block}
+
+/* ── DASHBOARD FLAT GRID ── */
+#page-p-overview.active{display:grid!important;grid-template-columns:repeat(3,1fr);gap:1rem;padding:1.75rem;align-items:start;grid-auto-flow:dense}
+#page-p-overview .dash-widget{grid-column:span var(--w-span,1);position:relative}
+#page-p-overview .dash-widget.span-1{--w-span:1}
+#page-p-overview .dash-widget.span-2{--w-span:2}
+#page-p-overview .dash-widget.span-3{--w-span:3}
+#page-p-overview .dash-widget[data-widget="ai-summary"]{grid-row:span 2;align-self:stretch;display:flex;flex-direction:column;max-height:720px}
+#page-p-overview .dash-widget[data-widget="key-results"],
+#page-p-overview .dash-widget[data-widget="messages"]{align-self:stretch;display:flex;flex-direction:column;max-height:420px}
+#page-p-overview .dash-widget[data-widget="messages"] > div[style*="grid-template-columns"]{flex:1;overflow-y:auto;min-height:0}
+#page-p-overview .dash-widget[data-widget="ai-summary"] #dash-ai-summary{flex:1;overflow-y:auto;min-height:0;padding-right:.5rem}
+#page-p-overview .dash-widget[data-widget="key-results"] table{display:block;overflow-y:auto;max-height:100%}
+/* Pulse Wall tiles */
+.pulse-tile{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:.45rem .55rem;cursor:pointer;transition:transform .12s, box-shadow .12s, border-color .12s}
+.pulse-tile:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(14,143,139,.12);border-color:var(--teal)}
+/* Scrollbar styling for widget bodies */
+#page-p-overview .dash-widget ::-webkit-scrollbar{width:6px}
+#page-p-overview .dash-widget ::-webkit-scrollbar-thumb{background:#d0d7de;border-radius:3px}
+#page-p-overview .dash-widget ::-webkit-scrollbar-thumb:hover{background:#9aa6b2}
+/* kpi-cards as full cards in grid */
+#page-p-overview .kpi-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.3rem 1.4rem}
+
+/* ── DASHBOARD EDIT MODE ── */
+.dash-edit-btn{position:fixed;top:1rem;right:1.2rem;z-index:200;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:var(--white);color:var(--ink2);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.08);transition:.15s}
+.dash-edit-btn:hover,.dash-edit-btn.active{border-color:var(--teal);color:var(--teal);background:var(--teal-lt)}
+.dash-edit-btn.active{box-shadow:0 0 0 3px rgba(14,143,139,.15)}
+body.dash-editing .dash-widget{border:2px dashed var(--teal)!important}
+body.dash-editing .dash-widget-remove{display:flex!important}
+body.dash-editing .dash-resize-btns{display:flex!important}
+.dash-widget-remove{display:none;position:absolute;top:.45rem;right:.45rem;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;border:none;cursor:pointer;align-items:center;justify-content:center;font-size:.65rem;z-index:20;line-height:1}
+/* resize controls */
+.dash-resize-btns{display:none;position:absolute;bottom:.45rem;right:.45rem;gap:.25rem;z-index:20}
+.dash-resize-btn{width:24px;height:24px;border-radius:6px;border:1.5px solid var(--teal);background:var(--white);color:var(--teal);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.7rem;line-height:1;transition:.12s}
+.dash-resize-btn:hover{background:var(--teal);color:#fff}
+/* add-row */
+.dash-add-row{display:none;grid-column:span 3;padding:.55rem;border:2px dashed var(--border);border-radius:var(--radius);text-align:center;font-size:.8rem;color:var(--ink3);cursor:pointer;transition:.12s}
+.dash-add-row:hover{border-color:var(--teal);color:var(--teal)}
+body.dash-editing .dash-add-row{display:block}
+/* add-panel overlay */
+.dash-add-panel{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.35);align-items:center;justify-content:center}
+.dash-add-panel.open{display:flex}
+.dash-add-box{background:var(--white);border-radius:16px;padding:1.75rem;width:420px;max-width:95vw;box-shadow:0 12px 48px rgba(0,0,0,.18)}
+.dash-add-box h3{font-size:1rem;font-weight:700;margin-bottom:1rem}
+.widget-option{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);margin-bottom:.5rem;cursor:pointer;transition:.12s}
+.widget-option:hover{border-color:var(--teal);background:var(--teal-lt)}
+.widget-option.selected{border-color:var(--teal);background:var(--teal-lt)}
+.widget-option input[type=checkbox]{accent-color:var(--teal);width:15px;height:15px}
+.widget-option-label{font-size:.85rem;font-weight:500}
+.widget-option-sub{font-size:.72rem;color:var(--ink3)}
+/* ── OLD compat ── */
+.info-btn-wrap{display:none}
+
+/* Gauge card */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin:-.2rem 0 0}
+.gauge-canvas-wrap{position:relative;width:140px;height:80px}
+.gauge-canvas-wrap canvas{width:140px!important;height:140px!important;margin-top:-32px;pointer-events:none}
+.gauge-num{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);font-size:1.6rem;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.4rem;margin-bottom:1rem}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-size:.95rem;font-weight:700;color:var(--ink)}
+.card-action{font-size:.75rem;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:.25rem;border:1.5px solid var(--border);padding:.28rem .65rem;border-radius:999px;background:var(--white);font-family:'Inter',sans-serif;font-weight:500;transition:.12s}
+.card-action:hover{border-color:var(--teal);color:var(--teal)}
+.card-link{font-size:.78rem;font-weight:600;color:var(--teal);text-decoration:none;display:inline-flex;align-items:center;gap:.2rem;margin-top:.8rem}
+.card-link:hover{color:var(--teal-d)}
+
+/* TWO COL GRID */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.two-col-6-4{grid-template-columns:1.5fr 1fr}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem}
+
+/* PATIENT LIST */
+.patient-row{display:flex;align-items:center;gap:.85rem;padding:.7rem 0;border-bottom:1px solid var(--border2);transition:.12s;border-radius:var(--radius-sm);cursor:pointer}
+.patient-row:last-child{border-bottom:none}
+.patient-row:hover{background:var(--bg);margin:0 -.5rem;padding:.7rem .5rem}
+.patient-row.selected{background:var(--amber-lt);margin:0 -.5rem;padding:.7rem .5rem}
+.p-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#1a7a9e);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0}
+.p-info{flex:1;min-width:0}
+.p-name{font-size:.85rem;font-weight:600;color:var(--ink)}
+.p-detail{font-size:.72rem;color:var(--ink2)}
+.p-actions{display:none;align-items:center;gap:.4rem}
+.patient-row:hover .p-actions,.patient-row.selected .p-actions{display:flex}
+.p-act-btn{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:.7rem;transition:.12s}
+.p-act-btn:hover{border-color:var(--teal);color:var(--teal)}
+.p-status{flex-shrink:0}
+.status-pill{font-size:.65rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;white-space:nowrap}
+.sp-normal{background:var(--green-lt);color:#166534}
+.sp-borderline{background:var(--amber-lt);color:#854d0e}
+.sp-abnormal{background:var(--red-lt);color:#991b1b}
+
+/* BIOMARKER TABLE */
+.bio-table{width:100%;border-collapse:collapse}
+.bio-table th{font-size:.72rem;font-weight:600;color:var(--ink2);text-align:left;padding:.4rem .5rem;border-bottom:2px solid var(--border)}
+.bio-table td{font-size:.82rem;padding:.6rem .5rem;border-bottom:1px solid var(--border2);vertical-align:middle}
+.bio-table tr:last-child td{border-bottom:none}
+.bio-bar-wrap{display:flex;align-items:center;gap:.5rem}
+.bio-bar-track{flex:1;height:5px;background:var(--border2);border-radius:999px;overflow:visible;position:relative}
+.bio-bar-fill{height:100%;border-radius:999px;position:absolute;top:0;left:0}
+.bio-marker{position:absolute;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 1.5px currentColor}
+
+/* STAT MINI CARDS */
+.mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.mstat{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1rem}
+.mstat-label{font-size:.72rem;color:var(--ink2);margin-bottom:.35rem}
+.mstat-value{font-size:1.4rem;font-weight:800;letter-spacing:-.025em;color:var(--ink)}
+.mstat-sub{font-size:.68rem;color:var(--ink3);margin-top:.15rem}
+.mstat-value.teal{color:var(--teal-d)}
+
+/* CHAT / MESSAGE ROWS */
+.msg-row{display:flex;align-items:flex-start;gap:.75rem;padding:.6rem 0;border-bottom:1px solid var(--border2)}
+.msg-row:last-child{border-bottom:none}
+.msg-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#8F5CF1,#6d28d9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0}
+.msg-body{flex:1;min-width:0}
+.msg-top{display:flex;justify-content:space-between;align-items:center}
+.msg-name{font-size:.8rem;font-weight:600;color:var(--ink)}
+.msg-time{font-size:.68rem;color:var(--ink3)}
+.msg-preview{font-size:.75rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg-unread{width:7px;height:7px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:.45rem}
+
+/* CHART CONTAINERS */
+.chart-wrap{position:relative;width:100%}
+
+/* HORIZONTAL BAR */
+.hbar-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.hbar-label{font-size:.78rem;font-weight:600;color:var(--ink);width:70px;flex-shrink:0}
+.hbar-track{flex:1;height:28px;background:var(--amber-lt);border-radius:6px;overflow:hidden}
+.hbar-fill{height:100%;background:var(--amber);border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:.5rem;font-size:.72rem;font-weight:700;color:var(--ink)}
+
+/* TAG PILLS */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:.4rem}
+.tag-pill{display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;font-weight:600;padding:.3rem .7rem;border-radius:999px;border:1.5px solid var(--border);background:var(--white);color:var(--ink);cursor:pointer;transition:.12s}
+.tag-pill:hover{border-color:var(--teal);color:var(--teal)}
+.tag-pill .tp-plus{color:var(--teal);font-weight:800}
+
+/* HEALTH SCORE RING */
+.hs-ring-wrap{display:flex;flex-direction:column;align-items:center;padding:.5rem 0}
+
+/* NEXT VISIT RING */
+.ring-countdown{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.ring-countdown canvas{position:absolute;top:0;left:0}
+.ring-countdown-text{position:relative;text-align:center}
+
+/* COHORT HEATMAP */
+.heatmap-table{width:100%;border-collapse:collapse}
+.heatmap-table th{font-size:.68rem;font-weight:600;color:var(--ink2);text-align:left;padding:.3rem .4rem}
+.heatmap-table td{padding:.25rem .3rem}
+.hm-cell{width:28px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;cursor:pointer}
+.hm-n{background:var(--green-lt);color:#166534}
+.hm-b{background:var(--amber-lt);color:#854d0e}
+.hm-a{background:var(--red-lt);color:#991b1b}
+.hm-u{background:var(--bg);color:var(--ink3)}
+
+/* ADMIN TABLE */
+.admin-table{width:100%;border-collapse:collapse}
+.admin-table th{font-size:.72rem;font-weight:600;color:var(--ink2);text-align:left;padding:.5rem .75rem;border-bottom:2px solid var(--border);white-space:nowrap}
+.admin-table td{font-size:.82rem;padding:.6rem .75rem;border-bottom:1px solid var(--border2);vertical-align:middle}
+.admin-table tr:hover td{background:var(--bg)}
+
+/* UTILS */
+.flex-ac{display:flex;align-items:center}
+.gap4{gap:.25rem}.gap8{gap:.5rem}.gap12{gap:.75rem}
+.text-sm{font-size:.78rem}.text-xs{font-size:.7rem}
+.text-muted{color:var(--ink2)}.text-teal{color:var(--teal-d)}
+.fw-600{font-weight:600}.fw-700{font-weight:700}
+.mt4{margin-top:.25rem}.mt8{margin-top:.5rem}.mt12{margin-top:.75rem}.mt16{margin-top:1rem}
+.icon-btn{width:28px;height:28px;border-radius:6px;border:1.5px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);font-size:.8rem;transition:.12s}
+.icon-btn:hover{border-color:var(--teal);color:var(--teal)}
+select.card-action{cursor:pointer;outline:none}
+
+/* RESPONSIVE */
+@media(max-width:900px){.login-left{display:none}.two-col,.two-col-6-4,.kpi-row-3{grid-template-columns:1fr}.three-col{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN VIEW
+══════════════════════════════════════ -->
+<div id="v-login" class="view active">
+  <!-- Left hero -->
+  <div class="login-left">
+    <div class="login-logo">
+      <svg viewBox="0 0 40 40" fill="none"><path d="M20 3C20 3 7 17 7 26a13 13 0 0 0 26 0C33 17 20 3 20 3Z" fill="#8FE0D6"/><circle cx="20" cy="26" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="20" cy="26" r="2.2" fill="#fff"/></svg>
+      <div class="login-logo-text"><strong>Micro Health Laboratories</strong><span>MHL MEDDATA · v1.1.0</span></div>
+    </div>
+    <div>
+      <div class="login-headline">Your lab results,<br>told as a story<br>over time.</div>
+      <p class="login-sub" style="margin-top:.7rem">Precision you can trust. Diagnostics that make a difference.</p>
+    </div>
+    <div class="login-badges"><span class="lbadge">✓ CAP Accredited</span><span class="lbadge">✓ JCI (USA) Accredited</span></div>
+    <div class="login-strips">
+      <div class="lstrip"><span class="lstrip-name">HbA1c</span><span class="lstrip-val">7.1 %</span><span class="lstrip-status ls-abn">▲ Abnormal</span></div>
+      <div class="lstrip"><span class="lstrip-name">LDL Cholesterol</span><span class="lstrip-val">128 mg/dL</span><span class="lstrip-status ls-abn">◆ High</span></div>
+      <div class="lstrip"><span class="lstrip-name">eGFR</span><span class="lstrip-val">65 mL/min</span><span class="lstrip-status ls-bord">▲ Borderline</span></div>
+    </div>
+    <div class="login-feats">
+      <div class="lfeat"><div class="lfeat-i">P</div><span>Patients see every result against its reference range, with plain-language AI guidance.</span></div>
+      <div class="lfeat"><div class="lfeat-i">C</div><span>Clinicians triage a whole cohort and open a 360° patient view in one click.</span></div>
+      <div class="lfeat"><div class="lfeat-i">A</div><span>Secure inbox: doctors send confidential messages directly to patients.</span></div>
+    </div>
+    <div class="login-footer-txt">Doha, Qatar · Kozhikode, Kerala · Dubai, UAE</div>
+  </div>
+
+  <!-- Right form -->
+  <div class="login-right">
+    <div class="login-box">
+      <div class="login-lang">
+        <button class="llang active">🇬🇧 English</button>
+        <button class="llang" onclick="this.parentNode.querySelectorAll('.llang').forEach(b=>b.classList.remove('active'));this.classList.add('active')">🇮🇳 മലയാളം</button>
+        <button class="llang" onclick="this.parentNode.querySelectorAll('.llang').forEach(b=>b.classList.remove('active'));this.classList.add('active')">🇮🇳 தமிழ்</button>
+        <button class="llang" onclick="this.parentNode.querySelectorAll('.llang').forEach(b=>b.classList.remove('active'));this.classList.add('active')">🇮🇳 हिंदी</button>
+      </div>
+
+      <div class="login-card">
+        <div class="lc-top" id="lcTop" style="background:var(--teal)"></div>
+        <div class="lc-body">
+          <!-- Role tabs -->
+          <div class="role-tabs-row">
+            <button class="rtab active" data-role="patient" data-color="var(--teal)" data-label="Patient Portal" data-sub="Access your health records" data-btn="Sign in as Patient" onclick="switchLoginRole(this)"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg></span>Patient</button>
+            <button class="rtab" data-role="doctor" data-color="#21B896" data-label="Doctor Portal" data-sub="Clinician dashboard" data-btn="Sign in as Doctor" onclick="switchLoginRole(this)"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v6a5 5 0 0 0 10 0V3"/><path d="M5 3h4M15 3h4"/><path d="M12 14v3a4 4 0 0 0 4 4h0a4 4 0 0 0 4-4v-1"/><circle cx="20" cy="12" r="1.8"/></svg></span>Doctor</button>
+            <button class="rtab" data-role="family" data-color="#8F5CF1" data-label="Family Monitor" data-sub="Monitor your loved one" data-btn="Sign in as Family" onclick="switchLoginRole(this)"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><path d="M14 20c0-2.8 1.5-4.5 3.5-4.5s3.5 1.7 3.5 4.5"/></svg></span>Family</button>
+            <button class="rtab" data-role="admin" data-color="#F9740B" data-label="Admin Panel" data-sub="System administration" data-btn="Sign in as Admin" onclick="switchLoginRole(this)"><span class="ri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="4"/><path d="M13 12h8M17 12v4M21 12v3"/></svg></span>Admin</button>
+          </div>
+
+          <div class="lc-heading" id="lcHeading">Welcome back</div>
+          <div class="lc-sub" id="lcSub">Access your health records</div>
+
+          <div class="form-tabs">
+            <button class="ftab active" onclick="switchFTab(this,'signin')">Sign In</button>
+            <button class="ftab" onclick="switchFTab(this,'signup')">Sign Up</button>
+          </div>
+
+          <div class="panel active" id="panel-signin">
+            <div class="field"><label>Email Address</label><input type="email" id="li-email" placeholder="you@mhl.test" autocomplete="email"/></div>
+            <div class="field"><div class="field-top"><label>Password</label><a href="#" class="forgot">Forgot password?</a></div><input type="password" id="li-pass" placeholder="••••••••" autocomplete="current-password"/></div>
+            <button class="btn-login" id="lcBtn" style="background:var(--teal)" onclick="doLogin()">Sign in as Patient</button>
+            <div class="demo-block">
+              <p>Demo accounts · password: <strong>demo1234</strong></p>
+              <div class="demo-grid">
+                <button class="demo-btn" onclick="fillDemo('ashwath@mhl.test','patient')">ashwath@mhl.test<span>Patient</span></button>
+                <button class="demo-btn" onclick="fillDemo('adarsh@mhl.test','family')">adarsh@mhl.test<span>Family</span></button>
+                <button class="demo-btn" onclick="fillDemo('demo.doctor@mhl.test','doctor')">demo.doctor@mhl.test<span>Doctor</span></button>
+                <button class="demo-btn" onclick="fillDemo('admin@mhl.test','admin')">admin@mhl.test<span>Admin</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-signup">
+            <p class="text-sm text-muted mt4" style="margin-bottom:1rem;line-height:1.5">Create a new patient account. Family, clinician and admin accounts are created by MHL staff.</p>
+            <div class="field"><label>Full Name</label><input type="text" id="su-name" placeholder="Your full name"/></div>
+            <div class="field"><label>Email Address</label><input type="email" id="su-email" placeholder="you@example.com"/></div>
+            <div class="field"><label>Patient ID (optional)</label><input type="text" id="su-pid" placeholder="MRN if you already have one"/></div>
+            <div class="field"><label>Password</label><input type="password" id="su-pass" placeholder="At least 6 characters"/></div>
+            <div id="su-msg" class="text-sm" style="margin-bottom:.5rem;color:var(--red);display:none"></div>
+            <button class="btn-login" style="background:var(--teal)" onclick="doSignup()">Create Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP SHELL (all dashboards share sidebar)
+══════════════════════════════════════ -->
+<div id="v-app" class="view">
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <a class="sb-logo" href="#">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M20 3C20 3 7 17 7 26a13 13 0 0 0 26 0C33 17 20 3 20 3Z" fill="#0E8F8B"/><circle cx="20" cy="26" r="7" fill="none" stroke="#0B2A43" stroke-width="2.4"/><circle cx="20" cy="26" r="2.2" fill="#0B2A43"/></svg>
+        <div><div class="sb-logo-text">MHL MEDDATA</div><div class="sb-logo-sub" style="font-size:.6rem;color:var(--ink2)">Micro Health Labs</div></div>
+      </a>
+      <button class="sb-collapse" onclick="toggleSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="sb-search">
+      <svg class="sb-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Search…"/>
+    </div>
+
+    <div class="sb-nav" id="sbNav">
+      <!-- Patient nav -->
+      <div data-nav="patient" style="display:none">
+        <div class="nav-item active" onclick="showPage('p-overview')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="nl" data-i18n="dashboard">Dashboard</span></div>
+        <div class="nav-item" onclick="showPage('p-trends')"><span class="ni"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nl" data-i18n="trends">Trends</span></div>
+        <div class="nav-item" onclick="showPage('p-ai')"><span class="ni"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span><span class="nl" data-i18n="ask_ai">Ask AI</span></div>
+        <div class="nav-item" onclick="showPage('p-messages')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nl" data-i18n="messages">Messages</span><span class="nbadge">2</span></div>
+        <div class="nav-item" onclick="showPage('p-meds')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="nl" data-i18n="medicines">Medicines</span></div>
+        <div class="nav-item" onclick="showPage('p-upload')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span class="nl" data-i18n="upload">Upload Report</span></div>
+        <div class="nav-divider"></div>
+        <div class="nav-item" onclick="showPage('p-report')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="nl" data-i18n="pdf_report">PDF Report</span></div>
+      </div>
+
+      <!-- Doctor nav -->
+      <div data-nav="doctor" style="display:none">
+        <div class="nav-item active" onclick="showPage('d-overview')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="nl" data-i18n="dashboard">Dashboard</span></div>
+        <div class="nav-item" onclick="showPage('d-cohort')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nl" data-i18n="cohort">Cohort</span></div>
+        <div class="nav-item" onclick="showPage('d-messages')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="nl" data-i18n="messages">Messages</span><span class="nbadge">3</span></div>
+        <div class="nav-divider"></div>
+      </div>
+
+      <!-- Family nav -->
+      <div data-nav="family" style="display:none">
+        <div class="nav-item active" onclick="showPage('f-overview')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="nl" data-i18n="overview">Overview</span></div>
+        <div class="nav-item" onclick="showPage('f-advanced')"><span class="ni"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span><span class="nl" data-i18n="biomarkers">Biomarkers</span></div>
+      </div>
+
+      <!-- Admin nav -->
+      <div data-nav="admin" style="display:none">
+        <div class="nav-item active" onclick="showPage('a-overview')"><span class="ni"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="nl" data-i18n="dashboard">Dashboard</span></div>
+        <div class="nav-item" onclick="showPage('a-overview')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span><span class="nl" data-i18n="users">Users</span></div>
+        <div class="nav-item" onclick="showPage('a-audit')"><span class="ni"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg></span><span class="nl" data-i18n="audit_log">Audit Log</span></div>
+      </div>
+
+      <div class="nav-divider"></div>
+      <div class="nav-item" style="color:var(--red)" onclick="logout()"><span class="ni"><svg viewBox="0 0 24 24" stroke="#E4572E"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="nl" data-i18n="logout">Log out</span></div>
+    </div>
+
+    <!-- sidebar controls: language + theme -->
+    <div class="sb-controls">
+      <div class="sb-ctrl-row">
+        <span class="sb-ctrl-label" data-i18n="language">Language</span>
+      </div>
+      <div class="lang-pills">
+        <button class="lang-pill active" onclick="setLang('en',this)">EN</button>
+        <button class="lang-pill" onclick="setLang('ta',this)">தமிழ்</button>
+        <button class="lang-pill" onclick="setLang('ml',this)">മലയ്</button>
+        <button class="lang-pill" onclick="setLang('hi',this)">हिंदी</button>
+      </div>
+      <div class="sb-ctrl-row" style="margin-top:.55rem">
+        <span class="sb-ctrl-label" data-i18n="theme">Theme</span>
+        <label class="theme-toggle" title="Toggle dark mode">
+          <input type="checkbox" id="themeToggle" onchange="toggleTheme(this.checked)"/>
+          <span class="theme-track"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sb-user">
+      <div class="sb-avatar" id="sbAvatar">AK</div>
+      <div class="sb-user-info">
+        <div class="sb-user-name" id="sbName">Ashwath Kumar</div>
+        <div class="sb-user-role" id="sbRole">Patient</div>
+      </div>
+      <span class="sb-user-badge" id="sbBadge">P</span>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <!-- Edit-mode button (only shown on patient dashboard) -->
+    <button class="dash-edit-btn" id="dashEditBtn" title="Customise dashboard" onclick="toggleDashEdit()" style="display:none">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+
+    <!-- Add-widget overlay -->
+    <div class="dash-add-panel" id="dashAddPanel">
+      <div class="dash-add-box">
+        <h3>Add widget to dashboard</h3>
+        <div id="widgetOptionsList"></div>
+        <div style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem">
+          <button class="card-action" onclick="closeDashAddPanel()">Cancel</button>
+          <button class="btn-login" style="background:var(--teal);max-width:120px;margin:0" onclick="applyWidgetSelection()">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <div class="tb-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search patients, results…"/></div>
+        <button class="tb-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><div class="tb-notif-dot"></div></button>
+        <button class="tb-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></button>
+      </div>
+    </div>
+
+    <!-- ─ PATIENT: Overview ─ -->
+    <div class="page-content active" id="page-p-overview">
+
+      <!-- KPI: Health Score — span 1 -->
+      <div class="kpi-card dash-widget span-1" data-widget="health-score">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="kpi-label" data-i18n="health_score">Health Score<span class="tip-sup">i<span class="tip-pop down">Composite score (0–100) based on how many biomarkers fall within normal ranges, weighted by clinical risk. ≥75 = Good · 50–74 = Moderate · &lt;50 = Needs attention.</span></span></div>
+        <div class="kpi-value" id="kpi-score">72 <small style="font-size:.95rem">/ 100</small></div>
+        <div class="kpi-change neu" id="kpi-score-change">▲ +4 from last visit</div>
+        <a href="#" class="kpi-link" onclick="showPage('p-trends');return false">View trends →</a>
+      </div>
+
+      <!-- KPI: Abnormal Markers — span 1 -->
+      <div class="kpi-card dash-widget span-1" data-widget="abnormal-markers">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="kpi-label" data-i18n="abnormal_markers">Abnormal Markers<span class="tip-sup">i<span class="tip-pop down">Number of biomarkers outside their reference range in your most recent panel. Even borderline results count — tap "Full report" to see each one.</span></span></div>
+        <div class="kpi-value" id="kpi-abnormal" style="color:var(--red)">3</div>
+        <div class="kpi-change down" id="kpi-abnormal-names">HbA1c · LDL · Creatinine</div>
+        <a href="#" class="kpi-link">Full report →</a>
+      </div>
+
+      <!-- KPI: Quarter Goal — span 1 -->
+      <div class="kpi-card dash-widget span-1" data-widget="quarter-goal" style="display:flex;flex-direction:column">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="kpi-label" data-i18n="quarter_goal">Quarter Health Goal<span class="tip-sup">i<span class="tip-pop down">The target Health Score you're aiming to reach within this quarter (3 months). The gauge shows how close you currently are to that goal — 100% means you've hit the target.</span></span></div>
+        <div class="gauge-wrap" style="margin:auto">
+          <div class="gauge-canvas-wrap"><canvas id="gaugeChart"></canvas><div class="gauge-num">72%</div></div>
+        </div>
+        <a href="#" class="kpi-link" style="margin-top:.5rem">All goals →</a>
+      </div>
+
+      <div class="card dash-widget span-2" data-widget="biomarker-trends">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="card-header">
+          <div class="card-title" data-i18n="biomarker_trends">Overall Health<span class="tip-sup">i<span class="tip-pop">Your composite health score over time. Each dot is a visit — the score blends every biomarker that was in or out of range on that date.</span></span></div>
+          <div style="display:flex;gap:.4rem;align-items:center;flex-wrap:wrap">
+            <select class="card-action" id="overallRangeSelect" onchange="renderOverallHealth(this.value)">
+              <option value="1m">Last month</option>
+              <option value="3m">Last 3 months</option>
+              <option value="6m">Last 6 months</option>
+              <option value="1y">Last year</option>
+              <option value="all" selected>All time</option>
+            </select>
+          </div>
+        </div>
+        <!-- Score summary + big line chart -->
+        <div style="display:flex;align-items:baseline;gap:.75rem;margin-bottom:.4rem">
+          <span id="overall-score-big" style="font-size:2.2rem;font-weight:800;color:var(--ink)">—</span>
+          <span style="font-size:.78rem;color:var(--ink2)">out of 100</span>
+          <span id="overall-score-trend" style="margin-left:auto;font-size:.78rem;font-weight:600"></span>
+        </div>
+        <div class="chart-wrap" style="height:250px"><canvas id="overallChart"></canvas></div>
+      </div>
+
+      <!-- AI Summary — span 1 (shares row with shrunk biomarker trends) -->
+      <div class="card dash-widget span-1" data-widget="ai-summary">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="card-header"><div class="card-title" data-i18n="ai_summary">AI Summary<span class="tip-sup">i<span class="tip-pop">A plain-language interpretation of your latest panel generated by AI. Highlights what's high, what's normal, and what to watch. Not a medical diagnosis.</span></span></div><span class="status-pill sp-normal text-xs">GPT · En</span></div>
+        <p class="text-sm text-muted" id="dash-ai-summary" style="line-height:1.7">Your HbA1c of <strong>7.1%</strong> indicates your blood sugar has been running above target over the past 3 months. Your LDL cholesterol is elevated — the combination of these two increases your cardiovascular risk. Your kidneys (eGFR 65) are functioning in the low-normal range; stay well hydrated. <strong>HDL is healthy</strong> — keep up the physical activity.</p>
+        <a href="#" class="card-link" onclick="showPage('p-ai');return false">Ask a follow-up question →</a>
+      </div>
+
+      <!-- Key Results — span 1 (left of Messages) -->
+      <div class="card dash-widget span-1" data-widget="key-results" style="grid-column:span 1">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="card-header"><div class="card-title" data-i18n="key_results">Key Results<span class="tip-sup">i<span class="tip-pop">Your latest values for each biomarker alongside the normal reference range. "High" or "Border" means the value is outside or near the edge of what's healthy.</span></span></div><span class="text-xs text-muted">Nov 2026</span></div>
+        <table class="bio-table" id="dash-key-results">
+          <tr><th data-i18n="th_marker">Marker</th><th data-i18n="th_value">Value</th><th data-i18n="th_range">Range</th><th data-i18n="th_status">Status</th></tr>
+          <tr><td>HbA1c</td><td><strong>7.1%</strong></td><td>4–5.6%</td><td><span class="status-pill sp-abnormal">High</span></td></tr>
+          <tr><td>LDL</td><td><strong>128</strong><span class="text-muted text-xs"> mg/dL</span></td><td>&lt;100</td><td><span class="status-pill sp-abnormal">High</span></td></tr>
+          <tr><td>eGFR</td><td><strong>65</strong><span class="text-muted text-xs"> mL/min</span></td><td>60–90</td><td><span class="status-pill sp-borderline">Border</span></td></tr>
+          <tr><td>HDL</td><td><strong>48</strong><span class="text-muted text-xs"> mg/dL</span></td><td>40–60</td><td><span class="status-pill sp-normal">Normal</span></td></tr>
+          <tr><td>Glucose</td><td><strong>118</strong><span class="text-muted text-xs"> mg/dL</span></td><td>70–100</td><td><span class="status-pill sp-borderline">Border</span></td></tr>
+        </table>
+      </div>
+
+      <!-- Messages — span 2 (right of Key Results) -->
+      <div class="card dash-widget span-2" data-widget="messages">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="card-header"><div class="card-title" data-i18n="messages">Messages<span class="tip-sup">i<span class="tip-pop">Recent messages from your doctor or the MHL lab team. Unread messages are highlighted. Tap "All messages" to reply.</span></span></div><span class="nbadge" style="background:var(--red);color:#fff;font-size:.65rem;padding:.1rem .45rem;border-radius:999px">2 new</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+          <div class="msg-row" style="padding-right:1.5rem"><div class="msg-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-d))">PN</div><div class="msg-body"><div class="msg-top"><span class="msg-name">Dr. Priya Nair</span><span class="msg-time">2h ago</span></div><div class="msg-preview">Please ensure you check your HbA1c again in 6 weeks and…</div></div><div class="msg-unread"></div></div>
+          <div class="msg-row"><div class="msg-avatar" style="background:linear-gradient(135deg,#8F5CF1,#6d28d9)">MH</div><div class="msg-body"><div class="msg-top"><span class="msg-name">MHL Lab Team</span><span class="msg-time">1d ago</span></div><div class="msg-preview">Your November panel results are ready. Summary attached.</div></div><div class="msg-unread"></div></div>
+        </div>
+        <a href="#" class="card-link" onclick="showPage('p-messages');return false">All messages →</a>
+      </div>
+
+      <!-- Bottom stats — span 3 (3-column inner grid) -->
+      <div class="three-col dash-widget span-3" data-widget="next-visit">
+        <button class="dash-widget-remove" onclick="removeWidget(this)" title="Remove">✕</button>
+        <div class="dash-resize-btns">
+          <button class="dash-resize-btn" onclick="shrinkWidget(this)" title="Shrink">◀</button>
+          <button class="dash-resize-btn" onclick="growWidget(this)" title="Expand">▶</button>
+        </div>
+        <div class="mstat"><div class="mstat-label" data-i18n="next_visit">Next Visit<span class="tip-sup">i<span class="tip-pop">Your next scheduled appointment date, doctor, and how many days away it is based on your patient record.</span></span></div><div class="mstat-value teal" id="stat-next-visit">Dec 14</div><div class="mstat-sub" id="stat-next-sub">Dr. Priya Nair · 25 days</div></div>
+        <div class="mstat"><div class="mstat-label" data-i18n="last_test">Last Test Date<span class="tip-sup">i<span class="tip-pop">The date your most recent lab panel was processed and recorded in MHL MEDDATA.</span></span></div><div class="mstat-value" id="stat-last-test">Nov 10</div><div class="mstat-sub">19 days ago</div></div>
+        <div class="mstat"><div class="mstat-label" data-i18n="active_medicines">Active Medicines<span class="tip-sup">i<span class="tip-pop">Number of prescriptions currently marked active in your record. Tap "Medicines" in the sidebar to view details and dosage.</span></span></div><div class="mstat-value" id="stat-meds">1</div><div class="mstat-sub" id="stat-meds-sub">Metformin</div></div>
+      </div>
+
+      <div class="dash-add-row" onclick="openDashAddPanel()">＋ Add or remove widgets</div>
+    </div>
+
+    <!-- ─ PATIENT: Trends ─ (all biomarkers as line-chart cards) -->
+    <div class="page-content" id="page-p-trends">
+      <div class="card" style="margin-bottom:.75rem">
+        <div class="card-header">
+          <div class="card-title">Biomarker Charts<span class="tip-sup">i<span class="tip-pop">Every biomarker plotted over time, grouped by body system. Hover a point for the exact value.</span></span></div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap" id="trends-filter-row">
+            <button class="card-action" style="font-weight:700;border-color:var(--teal);color:var(--teal-d)" onclick="filterTrendCharts('all',this)">All</button>
+            <button class="card-action" onclick="filterTrendCharts('Metabolic',this)">Metabolic</button>
+            <button class="card-action" onclick="filterTrendCharts('Lipids',this)">Lipids</button>
+            <button class="card-action" onclick="filterTrendCharts('Kidney',this)">Kidney</button>
+            <button class="card-action" onclick="filterTrendCharts('Liver',this)">Liver</button>
+            <button class="card-action" onclick="filterTrendCharts('Blood',this)">Blood</button>
+            <button class="card-action" onclick="filterTrendCharts('Thyroid',this)">Thyroid</button>
+            <button class="card-action" onclick="filterTrendCharts('Vitamins',this)">Vitamins</button>
+            <button class="card-action" onclick="filterTrendCharts('Inflammation',this)">Inflammation</button>
+          </div>
+        </div>
+        <div id="trends-chart-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem"></div>
+      </div>
+    </div>
+
+    <!-- ─ PATIENT: Messages ─ -->
+    <div class="page-content" id="page-p-messages">
+      <div class="two-col" id="msgs-split" style="grid-template-columns:var(--msgs-left,60%) 1fr;gap:1rem;position:relative">
+        <div id="msgs-drag" style="position:absolute;top:0;bottom:0;left:calc(var(--msgs-left,60%) - 4px);width:8px;cursor:col-resize;z-index:50;background:transparent" title="Drag to resize"></div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-i18n="inbox">Inbox</div><span class="text-xs text-muted" id="inbox-unread-label"></span></div>
+          <div id="inbox-list"></div>
+          <div id="inbox-expanded" style="display:none;margin-top:.75rem;padding:.85rem;background:var(--bg);border-radius:var(--radius-sm);font-size:.85rem;line-height:1.65;white-space:pre-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-i18n="send_message">Send a message</div></div>
+          <div class="field"><label>Subject</label><input type="text" id="msg-subject" placeholder="e.g. Question about my HbA1c"/></div>
+          <div class="field"><label>Message</label><textarea id="msg-body" rows="5" style="width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:Inter,sans-serif;font-size:.88rem;resize:vertical;outline:none" placeholder="Type your message to your doctor…"></textarea></div>
+          <div id="msg-send-status" class="text-xs" style="margin-bottom:.4rem;display:none"></div>
+          <button class="btn-login" style="background:var(--teal);max-width:160px" onclick="sendPatientMessage()">Send →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PATIENT: Ask AI ─ -->
+    <div class="page-content" id="page-p-ai">
+      <div class="card" style="max-width:720px;margin:0 auto">
+        <div class="card-header"><div class="card-title" data-i18n="ask_ai_title">Ask AI about your results</div><span class="text-xs text-muted">Powered by DeepSeek · not medical advice</span></div>
+        <div class="chat-messages" id="chat-msgs" style="height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:.75rem;padding:.5rem 0"></div>
+        <div style="display:flex;gap:.75rem;margin-top:1rem">
+          <input type="text" id="chat-input" placeholder="Ask about your results…" style="flex:1;padding:.65rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-family:Inter,sans-serif;font-size:.875rem;outline:none" onkeypress="if(event.key==='Enter')sendChat()">
+          <button onclick="sendChat()" style="padding:.65rem 1.25rem;background:var(--teal);color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PATIENT: Meds ─ -->
+    <div class="page-content" id="page-p-meds">
+      <div class="card-header" style="padding:0 0 .5rem"><div class="card-title" data-i18n="active_prescriptions">Active Prescriptions</div></div>
+      <div id="meds-cards"></div>
+    </div>
+
+    <!-- ─ PATIENT: Upload ─ -->
+    <div class="page-content" id="page-p-upload">
+      <div class="card" style="max-width:580px;margin:0 auto">
+        <div class="card-header"><div class="card-title" data-i18n="upload_lab">Upload Lab Report</div></div>
+        <label for="upload-file-input" style="display:block;border:2px dashed var(--border);border-radius:var(--radius);padding:2.5rem;text-align:center;color:var(--ink2);font-size:.88rem;cursor:pointer">
+          <div style="font-size:2rem;margin-bottom:.5rem">📄</div>
+          <strong>Click to browse</strong> or drop a PDF/TXT file here<br>
+          <span class="text-xs" style="margin-top:.4rem;display:block">Supports MHL PDF reports and plain text lab results</span>
+        </label>
+        <input type="file" id="upload-file-input" accept=".pdf,.txt,.csv" style="display:none" onchange="uploadReport(this)">
+        <div id="upload-status" style="margin-top:.85rem;display:none"></div>
+        <div id="upload-results" style="margin-top:.85rem;display:none">
+          <div class="card-header" style="padding-top:.5rem"><div class="card-title">Parsed Results</div></div>
+          <table class="bio-table" id="upload-results-table">
+            <tr><th>Biomarker</th><th>Value</th><th>Unit</th></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ PATIENT: PDF Report ─ -->
+    <div class="page-content" id="page-p-report">
+      <div class="card" style="max-width:520px;margin:0 auto">
+        <div class="card-header"><div class="card-title" data-i18n="pdf_health_report">PDF Health Report</div></div>
+        <p class="text-sm text-muted" style="margin-bottom:1.1rem;line-height:1.65">Generate a clinical-grade PDF summary of your latest panel, including all biomarker readings, reference ranges, risk status, and an AI analysis.</p>
+        <div class="three-col" id="report-preview-stats" style="margin-bottom:1.1rem"></div>
+        <button class="btn-login" style="background:var(--teal);max-width:220px" onclick="downloadReport()">Download PDF Report</button>
+        <div id="report-status" class="text-xs text-muted" style="margin-top:.6rem;display:none"></div>
+      </div>
+    </div>
+
+    <!-- ─ DOCTOR: Overview ─ -->
+    <div class="page-content" id="page-d-overview">
+      <div class="kpi-row kpi-row-4">
+        <div class="kpi-card"><div class="kpi-label" data-i18n="total_patients">Total Patients</div><div class="kpi-value">48</div><div class="kpi-change up">↑ 3 this month</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="critical_alerts">Critical Alerts</div><div class="kpi-value" style="color:var(--red)">4</div><div class="kpi-change down">Needs immediate review</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="avg_health_score">Avg Health Score</div><div class="kpi-value">69</div><div class="kpi-change neu">▲ +2 vs last month</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="unread_messages">Unread Messages</div><div class="kpi-value">3</div><div class="kpi-change neu">From 3 patients</div></div>
+      </div>
+      <div class="two-col two-col-6-4">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Patients</div><select class="card-action"><option>Sort by Risk</option><option>Sort by Name</option><option>Sort by Date</option></select></div>
+          <div class="patient-row selected" onclick="selectPatient(this)">
+            <div class="p-avatar" style="background:linear-gradient(135deg,#E4572E,#b03a1e)">AK</div>
+            <div class="p-info"><div class="p-name">Ashwath Kumar</div><div class="p-detail">60M · T2D · MRN1</div></div>
+            <div class="p-actions"><button class="p-act-btn">💬</button><button class="p-act-btn">★</button><button class="p-act-btn">✏</button></div>
+            <div class="p-status"><span class="status-pill sp-abnormal">Critical</span></div>
+          </div>
+          <div class="patient-row" onclick="selectPatient(this)">
+            <div class="p-avatar" style="background:linear-gradient(135deg,#D99A0B,#9e6e08)">PS</div>
+            <div class="p-info"><div class="p-name">Preethi Suresh</div><div class="p-detail">54F · Hypertension · MRN2</div></div>
+            <div class="p-actions"><button class="p-act-btn">💬</button><button class="p-act-btn">★</button><button class="p-act-btn">✏</button></div>
+            <div class="p-status"><span class="status-pill sp-borderline">Borderline</span></div>
+          </div>
+          <div class="patient-row" onclick="selectPatient(this)">
+            <div class="p-avatar" style="background:linear-gradient(135deg,var(--green),#15754f)">MN</div>
+            <div class="p-info"><div class="p-name">Mohan Nair</div><div class="p-detail">45M · Routine · MRN3</div></div>
+            <div class="p-actions"><button class="p-act-btn">💬</button><button class="p-act-btn">★</button><button class="p-act-btn">✏</button></div>
+            <div class="p-status"><span class="status-pill sp-normal">Normal</span></div>
+          </div>
+          <div class="patient-row" onclick="selectPatient(this)">
+            <div class="p-avatar">SR</div>
+            <div class="p-info"><div class="p-name">Sunitha Raj</div><div class="p-detail">67F · CKD · MRN4</div></div>
+            <div class="p-actions"><button class="p-act-btn">💬</button><button class="p-act-btn">★</button><button class="p-act-btn">✏</button></div>
+            <div class="p-status"><span class="status-pill sp-abnormal">High Risk</span></div>
+          </div>
+          <a href="#" class="card-link" onclick="showPage('d-cohort');return false">All patients →</a>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Growth</div><select class="card-action"><option>Yearly</option><option>Monthly</option></select></div>
+          <div class="chart-wrap" style="height:180px"><canvas id="doctorGrowthChart"></canvas></div>
+          <div class="mini-stats" style="margin-top:.85rem">
+            <div class="mstat"><div class="mstat-label">Top month</div><div class="mstat-value teal" style="font-size:1.1rem">November</div></div>
+            <div class="mstat"><div class="mstat-label">Top year</div><div class="mstat-value" style="font-size:1.1rem">2026</div><div class="mstat-sub">48 patients</div></div>
+            <div class="mstat"><div class="mstat-label">Critical</div><div class="mstat-value" style="font-size:1.1rem;color:var(--red)">4</div><div class="mstat-sub">Need review</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="three-col">
+        <div class="card"><div class="card-header"><div class="card-title">Messages</div><span class="text-xs text-muted">3 unread</span></div>
+          <div class="msg-row"><div class="msg-avatar" style="background:linear-gradient(135deg,#E4572E,#b03a1e)">AK</div><div class="msg-body"><div class="msg-top"><span class="msg-name">Ashwath Kumar</span><span class="msg-time">1h</span></div><div class="msg-preview">Doctor, I have been feeling dizzy since the new…</div></div><div class="msg-unread"></div></div>
+          <div class="msg-row"><div class="msg-avatar">PS</div><div class="msg-body"><div class="msg-top"><span class="msg-name">Preethi Suresh</span><span class="msg-time">3h</span></div><div class="msg-preview">Can I get a referral for a cardiology consultation?</div></div><div class="msg-unread"></div></div>
+          <a href="#" class="card-link" onclick="showPage('d-messages');return false">All messages →</a>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title" data-i18n="top_biomarker_issues">Top Biomarker Issues</div></div>
+          <div class="hbar-row"><span class="hbar-label">HbA1c</span><div class="hbar-track"><div class="hbar-fill" style="width:75%">18 pts</div></div></div>
+          <div class="hbar-row"><span class="hbar-label">LDL</span><div class="hbar-track"><div class="hbar-fill" style="width:60%">14 pts</div></div></div>
+          <div class="hbar-row"><span class="hbar-label">eGFR</span><div class="hbar-track"><div class="hbar-fill" style="width:40%">9 pts</div></div></div>
+          <div class="hbar-row"><span class="hbar-label">BP Sys</span><div class="hbar-track"><div class="hbar-fill" style="width:30%">7 pts</div></div></div>
+        </div>
+        <div class="card"><div class="card-header"><div class="card-title" data-i18n="new_patients">New Patients</div></div>
+          <div class="tag-cloud">
+            <span class="tag-pill"><span class="tp-plus">+</span> Rajan Pillai</span>
+            <span class="tag-pill"><span class="tp-plus">+</span> Leela Devi</span>
+            <span class="tag-pill"><span class="tp-plus">+</span> Thomas K.</span>
+            <span class="tag-pill"><span class="tp-plus">+</span> Fathima B.</span>
+            <span class="tag-pill"><span class="tp-plus">+</span> Ramesh M.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ DOCTOR: Cohort ─ -->
+    <div class="page-content" id="page-d-cohort">
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-i18n="all_patients">All Patients</div><span class="text-xs text-muted" id="cohort-count-label"></span></div>
+        <div style="overflow-x:auto">
+          <table class="admin-table" id="cohort-full-table">
+            <tr><th>Name</th><th>Age/Sex</th><th>Glucose Status</th><th>Risk</th><th>Score</th><th>Abnormal Markers</th><th>Actions</th></tr>
+          </table>
+        </div>
+      </div>
+      <!-- Patient 360 panel (shown when row is clicked) -->
+      <div id="patient360-panel" style="display:none;margin-top:1rem">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:.55rem">
+              <div class="card-title" id="p360-title">Patient 360</div>
+              <button id="p360-msg-btn" title="Message patient" onclick="toggleP360Msg()" style="background:none;border:none;cursor:pointer;color:var(--teal);padding:0;line-height:1;display:none">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+            <button class="card-action" onclick="document.getElementById('patient360-panel').style.display='none';document.getElementById('p360-msg-box').style.display='none'">Close ×</button>
+          </div>
+          <div id="p360-msg-box" style="display:none;padding:.75rem 1rem;border-bottom:1px solid var(--border);background:var(--bg)">
+            <div style="font-size:.8rem;color:var(--ink2);margin-bottom:.45rem">Send message to <strong id="p360-msg-name"></strong></div>
+            <div style="display:flex;gap:.5rem">
+              <textarea id="p360-msg-text" rows="2" placeholder="Type a message…" style="flex:1;resize:vertical;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;font-size:.85rem;font-family:inherit;color:var(--ink)"></textarea>
+              <button class="btn-login" style="background:var(--teal);max-width:110px;align-self:flex-end" onclick="sendP360Msg()">Send →</button>
+            </div>
+            <div id="p360-msg-status" style="font-size:.78rem;margin-top:.35rem;color:var(--teal);display:none"></div>
+          </div>
+          <div id="p360-content"></div>
+        </div>
+      </div>
+      <!-- Cohort messages panel -->
+      <div class="two-col" style="margin-top:1rem">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Patient Messages</div>
+            <span class="nbadge" style="background:var(--red);color:#fff;font-size:.65rem;padding:.1rem .45rem;border-radius:999px" id="cohort-msg-badge"></span>
+          </div>
+          <div id="cohort-msg-list"><p class="text-sm text-muted">Loading…</p></div>
+          <a href="#" class="card-link" onclick="showPage('d-messages');return false">Go to Messages →</a>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Quick Reply</div></div>
+          <div class="field">
+            <label>To Patient</label>
+            <select id="cohort-msg-to" style="width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:Inter,sans-serif;font-size:.88rem;outline:none;background:var(--bg)">
+              <option value="">— select patient —</option>
+            </select>
+          </div>
+          <div class="field"><label>Message</label><textarea id="cohort-msg-body" rows="4" style="width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:Inter,sans-serif;font-size:.88rem;resize:vertical;outline:none" placeholder="Type a quick note to this patient…"></textarea></div>
+          <div id="cohort-msg-status" class="text-xs" style="margin-bottom:.4rem;display:none"></div>
+          <button class="btn-login" style="background:var(--teal);max-width:140px" onclick="sendCohortMessage()">Send →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ DOCTOR: Messages ─ -->
+    <div class="page-content" id="page-d-messages">
+      <div class="two-col two-col-6-4">
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-i18n="sent_messages">Sent Messages</div></div>
+          <div id="clinician-sent-list"><p class="text-sm text-muted">Loading…</p></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" data-i18n="send_to_patient">Send Message to Patient</div></div>
+          <div class="field">
+            <label>To Patient</label>
+            <select id="clinician-msg-to" style="width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:Inter,sans-serif;font-size:.88rem;outline:none;background:var(--bg)">
+              <option value="">— select patient —</option>
+            </select>
+          </div>
+          <div class="field"><label>Subject</label><input type="text" id="clinician-msg-subject" placeholder="e.g. Latest HbA1c review"/></div>
+          <div class="field"><label>Message</label><textarea id="clinician-msg-body" rows="5" style="width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:Inter,sans-serif;font-size:.88rem;resize:vertical;outline:none" placeholder="Type your clinical message…"></textarea></div>
+          <div id="clinician-msg-status" class="text-xs" style="margin-bottom:.4rem;display:none"></div>
+          <button class="btn-login" style="background:var(--teal);max-width:160px" onclick="sendClinicianMessage()">Send →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ FAMILY: Overview ─ -->
+    <div class="page-content" id="page-f-overview">
+      <div class="kpi-row kpi-row-3">
+        <div class="kpi-card"><div class="kpi-label">Ashwath's Health Score<span class="tip-sup">i<span class="tip-pop down">Composite score (0–100) based on how many of Ashwath's biomarkers fall within normal ranges, weighted by clinical risk. ≥75 = Good · 50–74 = Moderate · &lt;50 = Needs attention.</span></span></div><div class="kpi-value" style="color:var(--amber)">72 <small>/ 100</small></div><div class="kpi-change neu">▲ +4 from last visit</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="next_visit">Next Doctor Visit<span class="tip-sup">i<span class="tip-pop down">Ashwath's next scheduled appointment, the attending doctor, and how many days from today.</span></span></div><div class="kpi-value teal" style="font-size:1.6rem">Dec 14</div><div class="kpi-change neu">25 days away · Dr. Priya Nair</div></div>
+        <div class="kpi-card" style="display:flex;flex-direction:column"><div class="kpi-label" data-i18n="quarter_goal">Quarter Goal<span class="tip-sup">i<span class="tip-pop down">The target Health Score Ashwath is aiming to reach within this quarter (3 months). The gauge shows how close he currently is to that goal — 100% means target met.</span></span></div><div class="gauge-wrap" style="margin:auto"><div class="gauge-canvas-wrap"><canvas id="famGauge"></canvas><div class="gauge-num">72%</div></div></div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-header"><div class="card-title" data-i18n="longitudinal_index">Longitudinal Health Index<span class="tip-sup">i<span class="tip-pop">Tracks your family member's overall health score across all visits over time. Green dots = score ≥75 · Orange = 50–74 · Red = below 50.</span></span></div><select class="card-action"><option data-i18n="yearly">Yearly</option><option>6 Months</option></select></div><div class="chart-wrap" style="height:220px"><canvas id="famTrendChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><div class="card-title" data-i18n="ai_summary">AI Summary</div><div class="flex-ac gap4"><button class="card-action" onclick="">🇬🇧</button><button class="card-action" onclick="">🇮🇳 ML</button></div></div>
+          <p class="text-sm text-muted" style="line-height:1.75">Ashwath's blood sugar remains above target. His cholesterol is elevated. Kidney function is in the lower-normal range. <strong>He is stable overall</strong> but should follow his diet and medication schedule closely. Next visit is <strong>Dec 14 with Dr. Priya Nair</strong>.</p>
+          <div class="mt12"><span class="text-xs text-muted">📍 Last seen: Kochi, Kerala</span></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><div class="card-title" data-i18n="recent_results">Recent Results</div></div>
+        <table class="bio-table">
+          <tr><th data-i18n="th_marker">Marker</th><th data-i18n="th_value">Value</th><th data-i18n="th_status">Status</th><th data-i18n="th_change">Change</th></tr>
+          <tr><td>HbA1c</td><td><strong>7.1%</strong></td><td><span class="status-pill sp-abnormal">High</span></td><td class="text-sm" style="color:var(--red)">↑ from 6.8</td></tr>
+          <tr><td>LDL Cholesterol</td><td><strong>128 mg/dL</strong></td><td><span class="status-pill sp-abnormal">High</span></td><td class="text-sm" style="color:var(--green)">↓ from 136</td></tr>
+          <tr><td>eGFR</td><td><strong>65 mL/min</strong></td><td><span class="status-pill sp-borderline">Borderline</span></td><td class="text-sm text-muted">→ Stable</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─ FAMILY: Advanced ─ -->
+    <div class="page-content" id="page-f-advanced">
+      <div class="card"><div class="card-header"><div class="card-title">Full Biomarker Breakdown</div><span class="text-xs text-muted">Nov 2026 panel</span></div>
+        <table class="bio-table">
+          <tr><th>Marker</th><th>Value</th><th>Reference Range</th><th>Status</th><th>Trend</th></tr>
+          <tr><td>HbA1c</td><td><strong>7.1%</strong></td><td>4.0–5.6%</td><td><span class="status-pill sp-abnormal">Abnormal</span></td><td style="color:var(--red)">↑</td></tr>
+          <tr><td>LDL Cholesterol</td><td><strong>128 mg/dL</strong></td><td>&lt;100 mg/dL</td><td><span class="status-pill sp-abnormal">Abnormal</span></td><td style="color:var(--green)">↓</td></tr>
+          <tr><td>eGFR</td><td><strong>65 mL/min</strong></td><td>60–90 mL/min</td><td><span class="status-pill sp-borderline">Borderline</span></td><td class="text-muted">→</td></tr>
+          <tr><td>HDL Cholesterol</td><td><strong>48 mg/dL</strong></td><td>40–60 mg/dL</td><td><span class="status-pill sp-normal">Normal</span></td><td style="color:var(--green)">↑</td></tr>
+          <tr><td>Fasting Glucose</td><td><strong>118 mg/dL</strong></td><td>70–100 mg/dL</td><td><span class="status-pill sp-borderline">Borderline</span></td><td class="text-muted">→</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─ ADMIN: Overview ─ -->
+    <div class="page-content" id="page-a-overview">
+      <div class="kpi-row kpi-row-4" id="admin-kpi-row">
+        <div class="kpi-card"><div class="kpi-label">Total Users<span class="tip-sup">i<span class="tip-pop down">Count of all registered accounts across every role (patient, family, clinician, admin).</span></span></div><div class="kpi-value" id="admin-kpi-users">—</div></div>
+        <div class="kpi-card"><div class="kpi-label" data-i18n="total_patients">Total Patients<span class="tip-sup">i<span class="tip-pop down">Count of registered patient accounts. Each patient has a unique MRN.</span></span></div><div class="kpi-value" id="admin-kpi-patients">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Clinicians<span class="tip-sup">i<span class="tip-pop down">Count of registered clinician accounts — doctors with access to the cohort and patient-360 views.</span></span></div><div class="kpi-value" id="admin-kpi-clinicians">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">Admins<span class="tip-sup">i<span class="tip-pop down">Count of registered admin accounts. Admins manage users, audit logs, and appointment reminders.</span></span></div><div class="kpi-value" id="admin-kpi-admins">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title" data-i18n="user_management">User Management</div>
+          <button class="card-action" onclick="toggleAddUserForm()">+ Add User</button>
+        </div>
+        <!-- Add user form (hidden by default) -->
+        <div id="add-user-form" style="display:none;background:var(--bg);border-radius:var(--radius-sm);padding:1rem;margin-bottom:.85rem">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+            <div class="field" style="margin-bottom:.4rem"><label>Full Name</label><input type="text" id="au-name" placeholder="Name"/></div>
+            <div class="field" style="margin-bottom:.4rem"><label>Email</label><input type="email" id="au-email" placeholder="email@example.com"/></div>
+            <div class="field" style="margin-bottom:.4rem"><label>Password</label><input type="password" id="au-pass" placeholder="Password"/></div>
+            <div class="field" style="margin-bottom:.4rem"><label>Role</label>
+              <select id="au-role" style="width:100%;padding:.62rem .85rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:Inter,sans-serif;font-size:.88rem;outline:none;background:var(--white)">
+                <option value="patient">Patient</option>
+                <option value="family">Family</option>
+                <option value="clinician">Clinician</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:.4rem"><label>Patient ID (if patient/family)</label><input type="text" id="au-pid" placeholder="MRN…"/></div>
+          </div>
+          <div id="au-status" class="text-xs" style="margin-bottom:.4rem;display:none"></div>
+          <button class="btn-login" style="background:var(--teal);max-width:140px;padding:.5rem" onclick="createUser()">Create User</button>
+        </div>
+        <table class="admin-table" id="admin-users-table">
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Patient ID</th><th>Created</th><th>Actions</th></tr>
+        </table>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-header"><div class="card-title">Logins (30 days)</div></div><div class="chart-wrap" style="height:180px"><canvas id="adminLoginChart"></canvas></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Audit Log</div><button class="card-action" onclick="showPage('a-audit')">View all →</button></div>
+          <table class="admin-table" id="admin-audit-preview">
+            <tr><th>Timestamp</th><th>User</th><th>Action</th></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─ ADMIN: Audit Log ─ -->
+    <div class="page-content" id="page-a-audit">
+      <div class="card">
+        <div class="card-header"><div class="card-title" data-i18n="full_audit">Full Audit Log</div></div>
+        <div style="overflow-x:auto">
+          <table class="admin-table" id="audit-full-table">
+            <tr><th>Timestamp</th><th>User</th><th>Action</th><th>Patient ID</th></tr>
+          </table>
+        </div>
+        <div id="audit-empty" class="text-sm text-muted" style="padding:.5rem;display:none">No audit events recorded yet.</div>
+      </div>
+    </div>
+
+  </div><!-- /main-area -->
+</div><!-- /app-shell -->
+</div><!-- /v-app -->
+
+<script>
+// ── ROLE CONFIG ──
+const ROLES = {
+  patient: { color:'#0E8F8B', label:'Patient Portal', sub:'Access your health records', btn:'Sign in as Patient', nav:'patient', sbRole:'Patient', sbBadge:'P', page:'p-overview', title:'Dashboard' },
+  doctor:  { color:'#21B896', label:'Doctor Portal',  sub:'Clinician dashboard',         btn:'Sign in as Doctor',  nav:'doctor',  sbRole:'Clinician', sbBadge:'C', page:'d-overview', title:'Clinician Dashboard' },
+  family:  { color:'#8F5CF1', label:'Family Monitor', sub:'Monitor your loved one',       btn:'Sign in as Family',  nav:'family',  sbRole:'Family Monitor', sbBadge:'F', page:'f-overview', title:'Family Overview' },
+  admin:   { color:'#F9740B', label:'Admin Panel',    sub:'System administration',        btn:'Sign in as Admin',   nav:'admin',   sbRole:'Administrator', sbBadge:'A', page:'a-overview', title:'Admin Dashboard' },
+};
+let currentRole = 'patient';
+let _currentUser = null;
+let _readingsData = [];
+
+function switchLoginRole(btn) {
+  document.querySelectorAll('.rtab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const r = btn.dataset.role; currentRole = r;
+  const cfg = ROLES[r];
+  document.getElementById('lcTop').style.background = cfg.color;
+  document.getElementById('lcHeading').textContent = 'Welcome back';
+  document.getElementById('lcSub').textContent = cfg.sub;
+  document.getElementById('lcBtn').textContent = cfg.btn;
+  document.getElementById('lcBtn').style.background = cfg.color;
+}
+
+function switchFTab(btn, panel) {
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + panel).classList.add('active');
+}
+
+function fillDemo(email, role) {
+  document.getElementById('li-email').value = email;
+  document.getElementById('li-pass').value = 'demo1234';
+  const btn = document.querySelector(`.rtab[data-role="${role}"]`);
+  if (btn) switchLoginRole(btn);
+}
+
+// ── LOGIN (real API) ──────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const pass  = document.getElementById('li-pass').value;
+  const btn   = document.getElementById('lcBtn');
+  btn.textContent = 'Signing in…';
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email, password: pass}),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Login failed');
+      btn.disabled = false;
+      const cfg = ROLES[currentRole];
+      btn.textContent = cfg.btn;
+      return;
+    }
+    _currentUser = data.user;
+    // Map server role (clinician) → UI role (doctor)
+    const roleMap = {clinician: 'doctor'};
+    const uiRole = roleMap[_currentUser.role] || _currentUser.role;
+    const cfg = ROLES[uiRole] || ROLES['patient'];
+
+    // Set sidebar
+    document.querySelectorAll('[data-nav]').forEach(el => el.style.display = 'none');
+    const navEl = document.querySelector(`[data-nav="${cfg.nav}"]`);
+    if (navEl) navEl.style.display = 'block';
+    const name = _currentUser.name || email;
+    const initials = name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('sbName').textContent = name;
+    document.getElementById('sbRole').textContent = cfg.sbRole;
+    document.getElementById('sbAvatar').textContent = initials;
+    document.getElementById('sbBadge').textContent = cfg.sbBadge;
+    document.getElementById('topbarTitle').textContent = cfg.title;
+
+    // Switch view
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('v-app').classList.add('active');
+    showPage(cfg.page);
+    setTimeout(initCharts, 100);
+    applyI18n();
+    setTimeout(() => { applyStoredWidgetPrefs(); applyStoredSpans(); }, 150);
+
+    // Load real data
+    if (uiRole === 'patient' || uiRole === 'family') {
+      loadPatientDashboard();
+    } else if (uiRole === 'doctor') {
+      loadClinicianDashboard();
+    } else if (uiRole === 'admin') {
+      loadAdminDashboard();
+    }
+  } catch(e) {
+    alert('Network error: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = ROLES[currentRole].btn;
+  }
+}
+
+// ── SIGNUP (real API) ─────────────────────────────────────────────────────────
+async function doSignup() {
+  const name  = document.getElementById('su-name').value.trim();
+  const email = document.getElementById('su-email').value.trim();
+  const pid   = document.getElementById('su-pid').value.trim();
+  const pass  = document.getElementById('su-pass').value;
+  const msgEl = document.getElementById('su-msg');
+  msgEl.style.display = 'none';
+  const res = await fetch('/api/signup', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name, email, password: pass, patient_id: pid}),
+  });
+  const data = await res.json();
+  msgEl.style.display = 'block';
+  if (data.ok) {
+    msgEl.style.color = 'var(--green)';
+    msgEl.textContent = data.message + ' You can now sign in.';
+  } else {
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = data.message || 'Sign up failed.';
+  }
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  // Show edit button only on patient overview
+  const editBtn = document.getElementById('dashEditBtn');
+  if (editBtn) {
+    editBtn.style.display = id === 'p-overview' ? 'flex' : 'none';
+    if (id !== 'p-overview') { document.body.classList.remove('dash-editing'); editBtn.classList.remove('active'); }
+  }
+  // Lazy-load page data
+  if (id === 'p-trends') loadTrendsPage();
+  else if (id === 'p-ai') initChat();
+  else if (id === 'p-messages') loadMessagesPage();
+  else if (id === 'p-meds') loadMedsPage();
+  else if (id === 'p-report') loadReportPreview();
+  else if (id === 'd-cohort') { loadCohortPage(); loadCohortMessages(); }
+  else if (id === 'd-messages') loadClinicianMessages();
+  else if (id === 'a-overview') loadAdminPage();
+  else if (id === 'a-audit') loadAuditPage();
+  else if (id === 'f-overview') { /* loaded on login */ }
+  else if (id === 'f-advanced') { /* loaded on login */ }
+}
+
+async function logout() {
+  await fetch('/api/auth/logout', {method:'POST'});
+  _currentUser = null;
+  _readingsData = [];
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('v-login').classList.add('active');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+/* ── THEME ── */
+function toggleTheme(dark) {
+  document.body.classList.toggle('dark', dark);
+  localStorage.setItem('mhl-theme', dark ? 'dark' : 'light');
+}
+document.addEventListener('DOMContentLoaded', function(){
+  const saved = localStorage.getItem('mhl-theme');
+  if (saved === 'dark') {
+    document.body.classList.add('dark');
+    const cb = document.getElementById('themeToggle');
+    if (cb) cb.checked = true;
+  }
+});
+
+/* ── i18n ── */
+const I18N = {
+  en: {
+    logout:'Log out', language:'Language', theme:'Theme',
+    dashboard:'Dashboard', trends:'Trends', ask_ai:'Ask AI',
+    messages:'Messages', medicines:'Medicines', upload:'Upload Report',
+    pdf_report:'PDF Report', cohort:'Cohort', overview:'Overview',
+    biomarkers:'Biomarkers', audit_log:'Audit Log', users:'Users',
+    health_score:'Health Score', risk_level:'Risk Level',
+    next_visit:'Next Visit', alerts:'Alerts', send:'Send',
+    longitudinal_index:'Longitudinal Health Index',
+    ai_summary:'AI Summary', recent_results:'Recent Results',
+    key_results:'Key Results', biomarker_trends:'Biomarker Trends',
+    inbox:'Inbox', send_message:'Send a message',
+    ask_ai_title:'Ask AI about your results',
+    active_prescriptions:'Active Prescriptions',
+    upload_lab:'Upload Lab Report', pdf_health_report:'PDF Health Report',
+    total_patients:'Total Patients', critical_alerts:'Critical Alerts',
+    avg_health_score:'Avg Health Score', unread_messages:'Unread Messages',
+    all_patients:'All Patients', top_biomarker_issues:'Top Biomarker Issues',
+    new_patients:'New Patients', sent_messages:'Sent Messages',
+    send_to_patient:'Send Message to Patient',
+    abnormal_markers:'Abnormal Markers', quarter_goal:'Quarter Health Goal',
+    last_test:'Last Test Date', active_medicines:'Active Medicines',
+    th_marker:'Marker', th_value:'Value', th_range:'Range',
+    th_status:'Status', th_change:'Change', yearly:'Yearly',
+    user_management:'User Management', full_audit:'Full Audit Log',
+  },
+  ta: {
+    logout:'வெளியேறு', language:'மொழி', theme:'தீம்',
+    dashboard:'டாஷ்போர்டு', trends:'போக்குகள்', ask_ai:'AI கேள்',
+    messages:'செய்திகள்', medicines:'மருந்துகள்', upload:'அறிக்கை பதிவேற்று',
+    pdf_report:'PDF அறிக்கை', cohort:'நோயாளி பட்டியல்', overview:'கண்ணோட்டம்',
+    biomarkers:'உயிரியல் குறிகள்', audit_log:'தணிக்கை பதிவு', users:'பயனர்கள்',
+    health_score:'ஆரோக்கிய மதிப்பெண்', risk_level:'ஆபத்து நிலை',
+    next_visit:'அடுத்த வருகை', alerts:'எச்சரிக்கைகள்', send:'அனுப்பு',
+    longitudinal_index:'நீண்டகால உடல்நல குறியீடு',
+    ai_summary:'AI சுருக்கம்', recent_results:'சமீபத்திய முடிவுகள்',
+    key_results:'முக்கிய முடிவுகள்', biomarker_trends:'உயிரியல் குறி போக்குகள்',
+    inbox:'உள்வரும் பெட்டி', send_message:'செய்தி அனுப்பு',
+    ask_ai_title:'உங்கள் முடிவுகளைப் பற்றி AI கேளுங்கள்',
+    active_prescriptions:'செயலில் உள்ள மருந்துச் சீட்டுகள்',
+    upload_lab:'ஆய்வக அறிக்கை பதிவேற்று', pdf_health_report:'PDF உடல்நல அறிக்கை',
+    total_patients:'மொத்த நோயாளிகள்', critical_alerts:'முக்கிய எச்சரிக்கைகள்',
+    avg_health_score:'சராசரி ஆரோக்கிய மதிப்பெண்', unread_messages:'படிக்காத செய்திகள்',
+    all_patients:'அனைத்து நோயாளிகளும்', top_biomarker_issues:'முக்கிய உயிரியல் பிரச்சினைகள்',
+    new_patients:'புதிய நோயாளிகள்', sent_messages:'அனுப்பிய செய்திகள்',
+    send_to_patient:'நோயாளிக்கு செய்தி அனுப்பு',
+    abnormal_markers:'அசாதாரண குறிகள்', quarter_goal:'காலாண்டு உடல்நல இலக்கு',
+    last_test:'கடைசி பரிசோதனை தேதி', active_medicines:'செயலில் உள்ள மருந்துகள்',
+    th_marker:'குறி', th_value:'மதிப்பு', th_range:'வரம்பு',
+    th_status:'நிலை', th_change:'மாற்றம்', yearly:'ஆண்டுதோறும்',
+    user_management:'பயனர் மேலாண்மை', full_audit:'முழு தணிக்கை பதிவு',
+  },
+  ml: {
+    logout:'പുറത്തുകടക്കുക', language:'ഭാഷ', theme:'തീം',
+    dashboard:'ഡാഷ്ബോർഡ്', trends:'ട്രെൻഡുകൾ', ask_ai:'AI ചോദിക്കുക',
+    messages:'സന്ദേശങ്ങൾ', medicines:'മരുന്നുകൾ', upload:'റിപ്പോർട്ട് അപ്‌ലോഡ്',
+    pdf_report:'PDF റിപ്പോർട്ട്', cohort:'രോഗി പട്ടിക', overview:'അവലോകനം',
+    biomarkers:'ബയോമാർക്കറുകൾ', audit_log:'ഓഡിറ്റ് ലോഗ്', users:'ഉപയോക്താക്കൾ',
+    health_score:'ആരോഗ്യ സ്കോർ', risk_level:'റിസ്ക് നില',
+    next_visit:'അടുത്ത സന്ദർശനം', alerts:'മുന്നറിയിപ്പുകൾ', send:'അയക്കുക',
+    longitudinal_index:'ദീർഘകാല ആരോഗ്യ സൂചിക',
+    ai_summary:'AI സംഗ്രഹം', recent_results:'സമീപകാല ഫലങ്ങൾ',
+    key_results:'പ്രധാന ഫലങ്ങൾ', biomarker_trends:'ബയോമാർക്കർ ട്രെൻഡുകൾ',
+    inbox:'ഇൻബോക്സ്', send_message:'ഒരു സന്ദേശം അയക്കുക',
+    ask_ai_title:'നിങ്ങളുടെ ഫലങ്ങളെക്കുറിച്ച് AI ചോദിക്കുക',
+    active_prescriptions:'സക്രിയ കുറിപ്പടികൾ',
+    upload_lab:'ലാബ് റിപ്പോർട്ട് അപ്‌ലോഡ്', pdf_health_report:'PDF ആരോഗ്യ റിപ്പോർട്ട്',
+    total_patients:'ആകെ രോഗികൾ', critical_alerts:'നിർണായക മുന്നറിയിപ്പുകൾ',
+    avg_health_score:'ശരാശരി ആരോഗ്യ സ്കോർ', unread_messages:'വായിക്കാത്ത സന്ദേശങ്ങൾ',
+    all_patients:'എല്ലാ രോഗികളും', top_biomarker_issues:'പ്രധാന ബയോമാർക്കർ പ്രശ്നങ്ങൾ',
+    new_patients:'പുതിയ രോഗികൾ', sent_messages:'അയച്ച സന്ദേശങ്ങൾ',
+    send_to_patient:'രോഗിക്ക് സന്ദേശം അയക്കുക',
+    abnormal_markers:'അസാധാരണ മാർക്കറുകൾ', quarter_goal:'ത്രൈമാസ ആരോഗ്യ ലക്ഷ്യം',
+    last_test:'അവസാന പരിശോധന തീയതി', active_medicines:'സക്രിയ മരുന്നുകൾ',
+    th_marker:'മാർക്കർ', th_value:'മൂല്യം', th_range:'പരിധി',
+    th_status:'നില', th_change:'മാറ്റം', yearly:'വാർഷിക',
+    user_management:'ഉപയോക്തൃ മാനേജ്മെന്റ്', full_audit:'പൂർണ്ണ ഓഡിറ്റ് ലോഗ്',
+  },
+  hi: {
+    logout:'लॉग आउट', language:'भाषा', theme:'थीम',
+    dashboard:'डैशबोर्ड', trends:'ट्रेंड', ask_ai:'AI पूछें',
+    messages:'संदेश', medicines:'दवाइयाँ', upload:'रिपोर्ट अपलोड',
+    pdf_report:'PDF रिपोर्ट', cohort:'रोगी सूची', overview:'अवलोकन',
+    biomarkers:'बायोमार्कर', audit_log:'ऑडिट लॉग', users:'उपयोगकर्ता',
+    health_score:'स्वास्थ्य स्कोर', risk_level:'जोखिम स्तर',
+    next_visit:'अगली विज़िट', alerts:'अलर्ट', send:'भेजें',
+    longitudinal_index:'दीर्घकालिक स्वास्थ्य सूचकांक',
+    ai_summary:'AI सारांश', recent_results:'हाल के परिणाम',
+    key_results:'मुख्य परिणाम', biomarker_trends:'बायोमार्कर रुझान',
+    inbox:'इनबॉक्स', send_message:'संदेश भेजें',
+    ask_ai_title:'अपने परिणामों के बारे में AI से पूछें',
+    active_prescriptions:'सक्रिय नुस्खे',
+    upload_lab:'लैब रिपोर्ट अपलोड', pdf_health_report:'PDF स्वास्थ्य रिपोर्ट',
+    total_patients:'कुल मरीज़', critical_alerts:'गंभीर अलर्ट',
+    avg_health_score:'औसत स्वास्थ्य स्कोर', unread_messages:'अपठित संदेश',
+    all_patients:'सभी मरीज़', top_biomarker_issues:'शीर्ष बायोमार्कर समस्याएं',
+    new_patients:'नए मरीज़', sent_messages:'भेजे गए संदेश',
+    send_to_patient:'मरीज़ को संदेश भेजें',
+    abnormal_markers:'असामान्य मार्कर', quarter_goal:'तिमाही स्वास्थ्य लक्ष्य',
+    last_test:'अंतिम परीक्षण तिथि', active_medicines:'सक्रिय दवाइयाँ',
+    th_marker:'मार्कर', th_value:'मान', th_range:'सीमा',
+    th_status:'स्थिति', th_change:'बदलाव', yearly:'वार्षिक',
+    user_management:'उपयोगकर्ता प्रबंधन', full_audit:'पूर्ण ऑडिट लॉग',
+  }
+};
+let _currentLang = localStorage.getItem('mhl-lang') || 'en';
+
+function setLang(code, btn) {
+  _currentLang = code;
+  localStorage.setItem('mhl-lang', code);
+  document.querySelectorAll('.lang-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  applyI18n();
+}
+
+function applyI18n() {
+  const t = I18N[_currentLang] || I18N.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (!t[key]) return;
+    const tip = el.querySelector(':scope > .tip-sup');
+    el.textContent = t[key];
+    if (tip) el.appendChild(tip);
+  });
+  document.documentElement.lang = _currentLang;
+}
+
+(function(){
+  const saved = localStorage.getItem('mhl-lang') || 'en';
+  _currentLang = saved;
+  document.querySelectorAll('.lang-pill').forEach(btn => {
+    const code = btn.getAttribute('onclick')?.match(/setLang\('(\w+)'/)?.[1];
+    if (code === saved) btn.classList.add('active');
+    else btn.classList.remove('active');
+  });
+})();
+
+function selectPatient(row) {
+  document.querySelectorAll('.patient-row').forEach(r => r.classList.remove('selected'));
+  row.classList.add('selected');
+}
+
+// ── PATIENT DASHBOARD ─────────────────────────────────────────────────────────
+async function loadPatientDashboard() {
+  try {
+    const [sumRes, rdgRes, msgRes, medRes] = await Promise.all([
+      fetch('/api/patient/summary'),
+      fetch('/api/patient/readings'),
+      fetch('/api/patient/messages'),
+      fetch('/api/patient/medicines'),
+    ]);
+    const summary  = await sumRes.json();
+    const readings = await rdgRes.json();
+    const messages = await msgRes.json();
+    const meds     = await medRes.json();
+    _readingsData  = readings;
+
+    // ── KPI cards ──
+    const scoreEl = document.querySelector('#page-p-overview .kpi-row .kpi-card:first-child .kpi-value');
+    if (scoreEl) scoreEl.innerHTML = `${summary.score} <small style="font-size:.95rem">/ 100</small>`;
+
+    const abnEl = document.querySelector('#page-p-overview .kpi-row .kpi-card:nth-child(2) .kpi-value');
+    if (abnEl) { abnEl.textContent = summary.kpis.abnormal_count || 0; abnEl.style.color='var(--red)'; }
+
+    const abnNamesEl = document.querySelector('#page-p-overview .kpi-row .kpi-card:nth-child(2) .kpi-change');
+    if (abnNamesEl) abnNamesEl.textContent = (summary.kpis.abnormal_names || []).join(' · ') || 'All normal';
+
+    const gaugeNumEl = document.querySelector('#page-p-overview .gauge-num');
+    if (gaugeNumEl) gaugeNumEl.textContent = summary.score + '%';
+
+    // ── Mini stats (next visit, last test, active meds) ──
+    const stats = document.querySelectorAll('#page-p-overview .mstat');
+    if (stats[0]) {
+      stats[0].querySelector('.mstat-value').textContent = summary.next_visit ? summary.next_visit.slice(5) : '—';
+    }
+    if (stats[2]) {
+      stats[2].querySelector('.mstat-value').textContent = summary.kpis.active_meds || 0;
+      stats[2].querySelector('.mstat-sub').textContent = (summary.kpis.med_names || []).join(' · ') || '';
+    }
+
+    // ── Key results table ──
+    const tbody = document.querySelector('#page-p-overview .bio-table tbody') ||
+                  document.querySelector('#page-p-overview .bio-table');
+    if (tbody && readings.length) {
+      const stateClass = s => ({normal:'sp-normal',borderline:'sp-borderline',abnormal:'sp-abnormal',critical:'sp-abnormal'}[s]||'sp-normal');
+      const stateLabel = s => ({normal:'Normal',borderline:'Border',abnormal:'High',critical:'Critical'}[s]||s);
+      // top 5 by risk
+      const top = readings.slice(0,5);
+      const rows = top.map(r => `<tr>
+        <td>${r.marker}</td>
+        <td><strong>${r.value}${r.unit?'<span class="text-muted text-xs"> '+r.unit+'</span>':''}</strong></td>
+        <td>${r.ref_lo??''}${r.ref_hi!=null?'–'+r.ref_hi:''}</td>
+        <td><span class="status-pill ${stateClass(r.state)}">${stateLabel(r.state)}</span></td>
+      </tr>`).join('');
+      // Replace tbody rows (keep header row)
+      const header = tbody.querySelector('tr:first-child');
+      tbody.innerHTML = '';
+      if (header) tbody.appendChild(header);
+      tbody.insertAdjacentHTML('beforeend', rows);
+    }
+
+    // ── Messages widget (overview) ──
+    renderMessagesWidget(messages, '#page-p-overview .card:has(.msg-row)');
+
+    // ── Full messages page ──
+    renderMessagesPage(messages, '#page-p-messages .card');
+
+    // ── Medicines page ──
+    renderMedicinesPage(meds);
+
+    // ── Message badge ──
+    const unread = messages.filter(m => m.unread).length;
+    const msgBadge = document.querySelector('[data-nav="patient"] .nbadge');
+    if (msgBadge) msgBadge.textContent = unread || '';
+
+    // ── Family pages (same patient) ──
+    loadFamilyPages(summary, readings, messages);
+
+    // ── Trends chart data ──
+    setTimeout(() => updateTrendCharts(readings), 150);
+
+    // ── Dashboard Overall Health graph + Trends page line cards ──
+    window._pulseReadings = readings;
+    if (document.getElementById('overallChart')) {
+      renderOverallHealth(document.getElementById('overallRangeSelect')?.value || 'all');
+    }
+    if (document.getElementById('trends-chart-grid')) {
+      renderTrendCharts('all');
+    }
+
+    // ── AI Summary (async, don't block) ──
+    loadAISummary();
+
+  } catch(e) {
+    console.error('loadPatientDashboard error:', e);
+  }
+}
+
+function renderMessagesWidget(messages, selector) {
+  const container = document.querySelector(selector);
+  if (!container) return;
+  const existing = container.querySelectorAll('.msg-row');
+  existing.forEach(r => r.remove());
+  const link = container.querySelector('.card-link');
+  messages.slice(0,2).forEach(m => {
+    const html = `<div class="msg-row">
+      <div class="msg-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-d))">${m.avatar_initials}</div>
+      <div class="msg-body">
+        <div class="msg-top"><span class="msg-name">${m.from}</span><span class="msg-time">${m.time}</span></div>
+        <div class="msg-preview">${m.preview}</div>
+      </div>
+      ${m.unread ? '<div class="msg-unread"></div>' : ''}
+    </div>`;
+    if (link) link.insertAdjacentHTML('beforebegin', html);
+    else container.insertAdjacentHTML('beforeend', html);
+  });
+  const hdr = container.querySelector('.card-header span');
+  if (hdr) { const u = messages.filter(x=>x.unread).length; hdr.textContent = u ? u+' new' : ''; }
+}
+
+function renderMessagesPage(messages, containerSelector) {
+  const container = document.querySelector(containerSelector);
+  if (!container) return;
+  const hdr = container.querySelector('.card-header');
+  container.querySelectorAll('.msg-row').forEach(r => r.remove());
+  if (!messages.length) {
+    container.insertAdjacentHTML('beforeend', '<p class="text-sm text-muted" style="padding:.5rem 0">No messages yet.</p>');
+    return;
+  }
+  messages.forEach(m => {
+    container.insertAdjacentHTML('beforeend', `<div class="msg-row">
+      <div class="msg-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-d))">${m.avatar_initials}</div>
+      <div class="msg-body">
+        <div class="msg-top"><span class="msg-name">${m.from}</span><span class="msg-time">${m.time}</span></div>
+        <div class="msg-preview"><strong>${m.subject ? m.subject+': ' : ''}</strong>${m.preview}</div>
+      </div>
+      ${m.unread ? '<div class="msg-unread"></div>' : ''}
+    </div>`);
+  });
+}
+
+function renderMedicinesPage(meds) {
+  const medsTable = document.querySelector('#page-p-meds .bio-table');
+  if (!medsTable) return;
+  const header = medsTable.querySelector('tr:first-child');
+  medsTable.innerHTML = '';
+  if (header) medsTable.appendChild(header);
+  if (!meds.length) {
+    medsTable.insertAdjacentHTML('beforeend', '<tr><td colspan="4" class="text-muted text-sm">No active prescriptions.</td></tr>');
+    return;
+  }
+  meds.forEach(m => {
+    medsTable.insertAdjacentHTML('beforeend', `<tr>
+      <td><strong>${m.name}</strong>${m.notes ? '<div class="text-xs text-muted">'+m.notes+'</div>' : ''}</td>
+      <td>${m.dose}</td>
+      <td>${m.freq}</td>
+      <td>${m.prescriber || '—'}</td>
+    </tr>`);
+  });
+}
+
+function loadFamilyPages(summary, readings, messages) {
+  // Family overview KPIs
+  const fKpis = document.querySelectorAll('#page-f-overview .kpi-card');
+  if (fKpis[0]) fKpis[0].querySelector('.kpi-value').innerHTML = `${summary.score} <small>/ 100</small>`;
+  if (fKpis[1] && summary.next_visit) {
+    fKpis[1].querySelector('.kpi-value').textContent = summary.next_visit.slice(5);
+  }
+  if (fKpis[2]) {
+    const gn = fKpis[2].querySelector('.gauge-num');
+    if (gn) gn.textContent = summary.score + '%';
+  }
+  // Family advanced table
+  const advTable = document.querySelector('#page-f-advanced .bio-table');
+  if (advTable && readings.length) {
+    const stateClass = s => ({normal:'sp-normal',borderline:'sp-borderline',abnormal:'sp-abnormal',critical:'sp-abnormal'}[s]||'sp-normal');
+    const stateLabel = s => ({normal:'Normal',borderline:'Borderline',abnormal:'Abnormal',critical:'Critical'}[s]||s);
+    const trendArrow = t => ({up:'↑',down:'↓',flat:'→'}[t]||'—');
+    const trendColor = (r) => r.trend==='up' && r.ref_hi ? 'var(--red)' : r.trend==='down' ? 'var(--green)' : 'var(--ink2)';
+    const hdr = advTable.querySelector('tr:first-child');
+    advTable.innerHTML = '';
+    if (hdr) advTable.appendChild(hdr);
+    readings.forEach(r => {
+      advTable.insertAdjacentHTML('beforeend', `<tr>
+        <td>${r.marker}</td>
+        <td><strong>${r.value} ${r.unit||''}</strong></td>
+        <td>${r.ref_lo??''}${r.ref_hi!=null?'–'+r.ref_hi+' '+(r.unit||''):''}</td>
+        <td><span class="status-pill ${stateClass(r.state)}">${stateLabel(r.state)}</span></td>
+        <td style="color:${trendColor(r)}">${trendArrow(r.trend)}</td>
+      </tr>`);
+    });
+  }
+  // Family recent results table
+  const famRecent = document.querySelector('#page-f-overview .bio-table');
+  if (famRecent && readings.length) {
+    const stateClass = s => ({normal:'sp-normal',borderline:'sp-borderline',abnormal:'sp-abnormal',critical:'sp-abnormal'}[s]||'sp-normal');
+    const hdr = famRecent.querySelector('tr:first-child');
+    famRecent.innerHTML = '';
+    if (hdr) famRecent.appendChild(hdr);
+    readings.slice(0,5).forEach(r => {
+      const delta = r.previous!=null ? (r.value>r.previous ? `<span style="color:var(--red)">↑ from ${r.previous}</span>` : r.value<r.previous ? `<span style="color:var(--green)">↓ from ${r.previous}</span>` : '<span class="text-muted">→ Stable</span>') : '—';
+      famRecent.insertAdjacentHTML('beforeend', `<tr>
+        <td>${r.marker}</td>
+        <td><strong>${r.value} ${r.unit||''}</strong></td>
+        <td><span class="status-pill ${stateClass(r.state)}">${({normal:'Normal',borderline:'Borderline',abnormal:'High',critical:'Critical'}[r.state]||r.state)}</span></td>
+        <td class="text-sm">${delta}</td>
+      </tr>`);
+    });
+  }
+}
+
+async function loadAISummary() {
+  const el = document.querySelector('#page-p-overview .card .text-sm.text-muted');
+  if (!el) return;
+  el.textContent = 'Loading AI summary…';
+  try {
+    const res = await fetch('/api/ai/summary?lang=en');
+    const data = await res.json();
+    // Render markdown-ish text
+    el.innerHTML = simpleMarkdown(data.text || 'No summary available.');
+  } catch(e) {
+    el.textContent = 'AI summary unavailable.';
+  }
+}
+
+function simpleMarkdown(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^## (.+)$/gm,'<strong>$1</strong>')
+    .replace(/^- (.+)$/gm,'• $1')
+    .replace(/\n/g,'<br>');
+}
+
+function updateTrendCharts(readings) {
+  if (!window._trendChartObj) return;
+  const hba1c = readings.find(r => r.marker === 'HbA1c');
+  const ldl   = readings.find(r => r.marker === 'LDL Cholesterol');
+  const egfr  = readings.find(r => r.marker === 'eGFR');
+
+  if (hba1c && window._trendChartObj) {
+    try {
+      window._trendChartObj.data.labels = hba1c.series.labels;
+      window._trendChartObj.data.datasets[0].data = hba1c.series.data;
+      if (ldl) {
+        window._trendChartObj.data.datasets[1] = window._trendChartObj.data.datasets[1] || {};
+        window._trendChartObj.data.datasets[1].data = ldl.series.data;
+        window._trendChartObj.data.datasets[1].label = 'LDL';
+        window._trendChartObj.data.datasets[1].borderColor = '#E4572E';
+        window._trendChartObj.data.datasets[1].fill = false;
+        window._trendChartObj.data.datasets[1].tension = 0.4;
+        window._trendChartObj.data.datasets[1].borderDash = [4,2];
+      }
+      window._trendChartObj.update();
+    } catch(e) {}
+  }
+  if (hba1c && window._hba1cChartObj) {
+    try {
+      window._hba1cChartObj.data.labels = hba1c.series.labels;
+      window._hba1cChartObj.data.datasets[0].data = hba1c.series.data;
+      window._hba1cChartObj.update();
+    } catch(e) {}
+  }
+  if (ldl && window._ldlChartObj) {
+    try {
+      window._ldlChartObj.data.labels = ldl.series.labels;
+      window._ldlChartObj.data.datasets[0].data = ldl.series.data;
+      window._ldlChartObj.update();
+    } catch(e) {}
+  }
+  if (egfr && window._egfrChartObj) {
+    try {
+      window._egfrChartObj.data.labels = egfr.series.labels;
+      window._egfrChartObj.data.datasets[0].data = egfr.series.data;
+      window._egfrChartObj.update();
+    } catch(e) {}
+  }
+}
+
+// ── CLINICIAN DASHBOARD ───────────────────────────────────────────────────────
+async function loadClinicianDashboard() {
+  try {
+    const res = await fetch('/api/clinician/cohort');
+    const cohort = await res.json();
+
+    // ── Overview KPI cards ──
+    const kpis = document.querySelectorAll('#page-d-overview .kpi-row .kpi-card');
+    if (kpis[0]) kpis[0].querySelector('.kpi-value').textContent = cohort.length;
+    const critical = cohort.filter(p => p.risk === 'HIGH').length;
+    if (kpis[1]) { kpis[1].querySelector('.kpi-value').textContent = critical; kpis[1].querySelector('.kpi-value').style.color='var(--red)'; }
+
+    // ── Patient list (overview) ──
+    const patList = document.querySelector('#page-d-overview .card .patient-row')?.closest('.card');
+    if (patList) {
+      patList.querySelectorAll('.patient-row').forEach(r => r.remove());
+      const link = patList.querySelector('.card-link');
+      const riskClass = r => ({HIGH:'sp-abnormal',MEDIUM:'sp-borderline',LOW:'sp-normal'}[r]||'sp-normal');
+      const riskLabel = r => ({HIGH:'High Risk',MEDIUM:'Borderline',LOW:'Normal'}[r]||r);
+      cohort.slice(0,4).forEach(p => {
+        const initials = p.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+        const html = `<div class="patient-row" onclick="selectPatient(this)">
+          <div class="p-avatar">${initials}</div>
+          <div class="p-info"><div class="p-name">${p.name}</div><div class="p-detail">${p.age}${p.sex} · ${p.glucose_status||''} · ${p.pid}</div></div>
+          <div class="p-actions"><button class="p-act-btn">💬</button><button class="p-act-btn">★</button></div>
+          <div class="p-status"><span class="status-pill ${riskClass(p.risk)}">${riskLabel(p.risk)}</span></div>
+        </div>`;
+        if (link) link.insertAdjacentHTML('beforebegin', html);
+        else patList.insertAdjacentHTML('beforeend', html);
+      });
+    }
+
+    // ── Cohort heatmap page ──
+    const hmTable = document.querySelector('#page-d-cohort .heatmap-table');
+    if (hmTable) {
+      const hdr = hmTable.querySelector('tr:first-child');
+      hmTable.innerHTML = '';
+      if (hdr) hmTable.appendChild(hdr);
+      const hmClass = s => ({normal:'hm-n',borderline:'hm-b',abnormal:'hm-a',critical:'hm-a'}[s]||'hm-u');
+      const hmLabel = s => ({normal:'N',borderline:'B',abnormal:'A',critical:'C'}[s]||'—');
+      const biomarkers = ['HbA1c','LDL Cholesterol','eGFR','HDL Cholesterol','Creatinine'];
+      cohort.forEach(p => {
+        // Fetch individual readings for each patient — cohort row uses markers list
+        const cells = biomarkers.map(b => {
+          const inBad = p.markers.includes(b);
+          const cls = inBad ? 'hm-a' : 'hm-n';
+          return `<td><div class="hm-cell ${cls}">${inBad?'A':'N'}</div></td>`;
+        }).join('');
+        const riskClass = ({HIGH:'sp-abnormal',MEDIUM:'sp-borderline',LOW:'sp-normal'}[p.risk]||'sp-normal');
+        hmTable.insertAdjacentHTML('beforeend', `<tr>
+          <td class="fw-600 text-sm">${p.name}</td>
+          ${cells}
+          <td><span class="status-pill ${riskClass}">${p.score}</span></td>
+        </tr>`);
+      });
+    }
+  } catch(e) {
+    console.error('loadClinicianDashboard error:', e);
+  }
+}
+
+// ── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
+async function loadAdminDashboard() {
+  try {
+    const res = await fetch('/api/admin/users');
+    const users = await res.json();
+
+    const kpis = document.querySelectorAll('#page-a-overview .kpi-row .kpi-card');
+    if (kpis[0]) kpis[0].querySelector('.kpi-value').textContent = users.length;
+
+    const tbody = document.querySelector('#page-a-overview .admin-table');
+    if (tbody) {
+      const hdr = tbody.querySelector('tr:first-child');
+      tbody.innerHTML = '';
+      if (hdr) tbody.appendChild(hdr);
+      const rolePill = r => {
+        const c = {patient:'sp-normal',family:'',clinician:'sp-borderline',admin:'sp-abnormal'}[r]||'';
+        return `<span class="status-pill ${c}">${r.charAt(0).toUpperCase()+r.slice(1)}</span>`;
+      };
+      users.forEach(u => {
+        tbody.insertAdjacentHTML('beforeend', `<tr>
+          <td class="fw-600">${u.name||u.email}</td>
+          <td class="text-muted">${u.email}</td>
+          <td>${rolePill(u.role)}</td>
+          <td class="text-muted text-sm">${(u.created||'').slice(0,10)}</td>
+          <td><span class="status-pill sp-normal">Active</span></td>
+        </tr>`);
+      });
+    }
+  } catch(e) {
+    console.error('loadAdminDashboard error:', e);
+  }
+}
+
+// ── CHARTS ──
+let chartsInit = false;
+function initCharts() {
+  if (chartsInit) return; chartsInit = true;
+  Chart.defaults.font.family = 'Inter';
+  Chart.defaults.color = '#6b7280';
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+  const tealFill = 'rgba(14,143,139,0.12)';
+  const tealLine = '#0E8F8B';
+
+  const lineOpts = (color, fill) => ({
+    type:'line', options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},
+        y:{grid:{color:'#f0f2f5'},border:{display:false},ticks:{font:{size:10}}}
+      },
+      elements:{point:{radius:0,hoverRadius:4}},
+      interaction:{mode:'index',intersect:false}
+    },
+    plugins:[{id:'fill', beforeDraw(chart){
+      const {ctx,chartArea:{top,bottom,left,right},scales:{x,y}} = chart;
+      if (!chartArea) return;
+    }}]
+  });
+
+  // Trend chart (patient overview)
+  if(document.getElementById('trendChart')) {
+    // Build date-keyed data for range filtering
+    const trendBase = new Date('2026-01-01');
+    const hba1cRaw  = [6.4,6.5,6.7,6.8,7.0,6.9,7.1,6.8,7.0,7.1,7.1];
+    const ldlRaw    = [140,138,135,132,130,128,132,130,128,130,128];
+    const mkPoints  = (arr) => arr.map((v,i)=>({x:new Date(trendBase.getFullYear(),trendBase.getMonth()+i,1).toISOString().slice(0,7), y:v}));
+    const hba1cPts  = mkPoints(hba1cRaw);
+    const ldlPts    = mkPoints(ldlRaw);
+    window._trendAllData = [hba1cPts, ldlPts];
+    window._trendChartObj = new Chart(document.getElementById('trendChart'), {
+      type:'line',
+      data:{
+        labels:months,
+        datasets:[
+          {label:'HbA1c',data:hba1cPts,borderColor:tealLine,backgroundColor:tealFill,fill:true,tension:.4,parsing:{xAxisKey:'x',yAxisKey:'y'}},
+          {label:'LDL',data:ldlPts,borderColor:'#E4572E',backgroundColor:'transparent',fill:false,tension:.4,borderDash:[4,2],parsing:{xAxisKey:'x',yAxisKey:'y'}},
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:10}}}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},ticks:{font:{size:10}}}},elements:{point:{radius:0,hoverRadius:4}},interaction:{mode:'index',intersect:false}}
+    });
+  }
+
+  // Gauge (semi-donut)
+  const drawGauge = (id, value, color) => {
+    const el = document.getElementById(id); if (!el) return;
+    const pct = value / 100;
+    new Chart(el, {
+      type:'doughnut',
+      data:{datasets:[{data:[pct, 1-pct, 1],backgroundColor:[color,'#f0f2f5','transparent'],borderWidth:0,circumference:180,rotation:-90}]},
+      options:{responsive:false,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},cutout:'72%'}
+    });
+  };
+  drawGauge('gaugeChart', 72, tealLine);
+  drawGauge('famGauge', 72, '#8F5CF1');
+
+  // HbA1c full chart
+  if(document.getElementById('hba1cChart')) {
+    window._hba1cChartObj = new Chart(document.getElementById('hba1cChart'), {
+      type:'line',
+      data:{labels:months,datasets:[{data:[6.4,6.5,6.7,6.8,7.0,6.9,7.1,6.8,7.0,7.1,7.1],borderColor:tealLine,backgroundColor:tealFill,fill:true,tension:.4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},min:5.5,max:8,ticks:{font:{size:10}}}},elements:{point:{radius:3,hoverRadius:5}},interaction:{mode:'index',intersect:false}}
+    });
+  }
+  if(document.getElementById('ldlChart')) {
+    window._ldlChartObj = new Chart(document.getElementById('ldlChart'), {
+      type:'line',
+      data:{labels:months,datasets:[{data:[140,138,135,132,130,128,132,130,128,130,128],borderColor:'#E4572E',backgroundColor:'rgba(228,87,46,.08)',fill:true,tension:.4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},ticks:{font:{size:10}}}},elements:{point:{radius:0,hoverRadius:4}}}
+    });
+  }
+  if(document.getElementById('egfrChart')) {
+    window._egfrChartObj = new Chart(document.getElementById('egfrChart'), {
+      type:'line',
+      data:{labels:months,datasets:[{data:[72,70,68,67,66,65,66,65,65,64,65],borderColor:'#D99A0B',backgroundColor:'rgba(217,154,11,.08)',fill:true,tension:.4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},ticks:{font:{size:10}}}},elements:{point:{radius:0,hoverRadius:4}}}
+    });
+  }
+
+  // Doctor growth
+  if(document.getElementById('doctorGrowthChart')) {
+    new Chart(document.getElementById('doctorGrowthChart'), {
+      type:'line',
+      data:{labels:months,datasets:[{data:[30,32,33,36,38,40,41,43,44,46,48],borderColor:tealLine,backgroundColor:tealFill,fill:true,tension:.5}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},min:20,ticks:{font:{size:10}}}},elements:{point:{radius:0,hoverRadius:4}}}
+    });
+  }
+
+  // Family trend
+  if(document.getElementById('famTrendChart')) {
+    new Chart(document.getElementById('famTrendChart'), {
+      type:'line',
+      data:{labels:months,datasets:[{label:'Health Score',data:[65,67,68,66,70,71,69,72,70,71,72],borderColor:'#8F5CF1',backgroundColor:'rgba(143,92,241,.1)',fill:true,tension:.4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},min:50,max:100,ticks:{font:{size:10}}}},elements:{point:{radius:0,hoverRadius:4}}}
+    });
+  }
+
+  // Admin login chart (bar)
+  if(document.getElementById('adminLoginChart')) {
+    new Chart(document.getElementById('adminLoginChart'), {
+      type:'bar',
+      data:{labels:months,datasets:[{data:[18,22,19,25,28,30,26,32,29,34,38],backgroundColor:tealLine,borderRadius:5}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0f2f5'},border:{display:false},ticks:{font:{size:10}}}}}
+    });
+  }
+}
+
+// ── TRENDS PAGE ───────────────────────────────────────────────────────────────
+let _trendsLoaded = false;
+let _trendsCurrentFilter = 'all';
+
+async function loadTrendsPage() {
+  if (_trendsLoaded && _readingsData.length) { renderTrends(_readingsData, _trendsCurrentFilter); return; }
+  const container = document.getElementById('trends-content');
+  if (!container) return;
+  container.innerHTML = '<p class="text-sm text-muted">Loading…</p>';
+  try {
+    const r = await fetch('/api/patient/readings');
+    _readingsData = await r.json();
+    _trendsLoaded = true;
+    renderTrends(_readingsData, _trendsCurrentFilter);
+  } catch(e) {
+    container.innerHTML = '<p class="text-sm text-muted">Could not load readings.</p>';
+  }
+}
+
+function filterTrends(cat, btn) {
+  _trendsCurrentFilter = cat;
+  document.querySelectorAll('#trends-filter-row .card-action').forEach(b => {
+    b.style.fontWeight = ''; b.style.borderColor = ''; b.style.color = '';
+  });
+  if (btn) { btn.style.fontWeight = '700'; btn.style.borderColor = 'var(--teal)'; btn.style.color = 'var(--teal-d)'; }
+  renderTrends(_readingsData, cat);
+}
+
+function filterDashPanel(cat) {
+  renderTrends(_readingsData, cat, 'dash-panel-content');
+}
+
+function renderTrends(readings, cat, targetId) {
+  const container = document.getElementById(targetId || 'trends-content');
+  if (!container) return;
+  const catMap = {
+    Metabolic: ['HbA1c','Fasting Glucose','Insulin'],
+    Lipids: ['LDL Cholesterol','HDL Cholesterol','Triglycerides','Total Cholesterol','VLDL'],
+    Kidney: ['Creatinine','eGFR','BUN','Uric Acid'],
+    Liver: ['ALT','AST','GGT','ALP','Bilirubin'],
+    Blood: ['Hemoglobin','Hematocrit','RBC Count','WBC Count','Platelets','MCV','Ferritin','Serum Iron','TIBC'],
+    Vitamins: ['Vitamin D','Vitamin B12','Folate','Calcium'],
+  };
+  let items = readings;
+  if (cat !== 'all') {
+    const allowed = catMap[cat] || [];
+    items = readings.filter(r => allowed.includes(r.marker));
+  }
+  if (!items.length) { container.innerHTML = '<p class="text-sm text-muted">No readings in this category.</p>'; return; }
+  const stateClass = s => ({normal:'sp-normal',borderline:'sp-borderline',abnormal:'sp-abnormal',critical:'sp-abnormal'}[s]||'sp-normal');
+  const stateLabel = s => ({normal:'Normal',borderline:'Borderline',abnormal:'High',critical:'Critical'}[s]||s);
+  container.innerHTML = items.map(r => {
+    const lo = r.ref_lo, hi = r.ref_hi;
+    let dotPct = 50;
+    if (lo != null && hi != null && hi > lo) {
+      const span = (hi - lo) * 1.5;
+      const rangeStart = lo - span * 0.17;
+      dotPct = Math.min(97, Math.max(3, ((r.value - rangeStart) / (span * 1.34)) * 100));
+    }
+    const refText = (lo != null && hi != null) ? `ref ${lo}–${hi}${r.unit?' '+r.unit:''}` : '';
+    const changePct = r.change_pct != null ? (r.change_pct > 0 ? `+${r.change_pct}%` : `${r.change_pct}%`) : '';
+    const changeColor = r.change_pct > 0 ? 'var(--red)' : r.change_pct < 0 ? 'var(--green)' : 'var(--ink2)';
+    const dotColor = {normal:'var(--green)',borderline:'var(--amber)',abnormal:'var(--red)',critical:'#991b1b'}[r.state]||'var(--ink2)';
+    return `<div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:.6rem .8rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem;gap:.4rem">
+        <b style="font-size:.82rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.marker}</b>
+        <span class="status-pill ${stateClass(r.state)}" style="font-size:.6rem;padding:.08rem .4rem;flex-shrink:0">${stateLabel(r.state)}</span>
+      </div>
+      <div style="position:relative;height:8px;border-radius:99px;background:#E7EEF1;margin:.3rem 0 .4rem">
+        ${(lo != null && hi != null) ? `<div style="position:absolute;top:0;bottom:0;left:${Math.max(2,((lo-(lo*0.1))/(hi*1.5-lo*0.9))*100)}%;right:${100-Math.min(97,((hi-(lo*0.9))/(hi*1.5-lo*0.9))*100)}%;background:rgba(30,158,106,.18);border-radius:99px"></div>` : ''}
+        <div style="position:absolute;top:50%;left:${dotPct}%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;background:${dotColor};border:2px solid #fff;box-shadow:0 0 0 1.5px ${dotColor}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--ink2);gap:.3rem">
+        <span><b style="color:${dotColor}">${r.value}${r.unit?' '+r.unit:''}</b>${changePct ? ` · <span style="color:${changeColor}">${changePct}</span>` : ''}</span>
+        <span>${refText}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PULSE WALL (sparkline grid for Biomarker Trends) ─────────────────────────
+const PULSE_CATMAP = {
+  Metabolic: ['HbA1c','Fasting Glucose','Fasting Insulin','Random Glucose'],
+  Lipids: ['LDL Cholesterol','HDL Cholesterol','Triglycerides','Total Cholesterol','VLDL Cholesterol'],
+  Kidney: ['Creatinine','eGFR','BUN','Uric Acid'],
+  Liver: ['ALT','AST','GGT','ALP','Bilirubin','Albumin','Total Protein'],
+  Blood: ['Hemoglobin','Hematocrit','RBC Count','WBC Count','Platelets','MCV','MCH','Ferritin','Serum Iron','TIBC'],
+  Thyroid: ['TSH','Free T4','T3 (Total)','T4 (Total)'],
+  Vitamins: ['Vitamin D','Vitamin B12','Folate','Calcium'],
+  Inflammation: ['CRP','ESR'],
+};
+
+function _sparkline(values, color, w=84, h=22) {
+  if (!values || values.length < 2) {
+    return `<svg width="${w}" height="${h}"><line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#cbd5e1" stroke-width="1"/></svg>`;
+  }
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = (max - min) || 1;
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * (w - 4) + 2;
+    const y = h - 2 - ((v - min) / span) * (h - 4);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  // area fill under line
+  const area = `${pts.split(' ')[0].split(',')[0]},${h} ${pts} ${(w-2).toFixed(1)},${h}`;
+  const last = values[values.length - 1];
+  const lastX = w - 2;
+  const lastY = h - 2 - ((last - min) / span) * (h - 4);
+  return `<svg width="${w}" height="${h}" style="display:block">
+    <polygon points="${area}" fill="${color}" fill-opacity="0.12"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="2.2" fill="${color}" stroke="#fff" stroke-width="1"/>
+  </svg>`;
+}
+
+function _pulseGroupByMarker(readings) {
+  const g = {};
+  readings.forEach(r => {
+    (g[r.marker] = g[r.marker] || []).push(r);
+  });
+  // sort each marker's readings by date ascending
+  Object.values(g).forEach(arr => arr.sort((a, b) => (a.date || '').localeCompare(b.date || '')));
+  return g;
+}
+
+function renderPulseWall(cat) {
+  const wall = document.getElementById('pulse-wall');
+  if (!wall) return;
+  const readings = window._pulseReadings || [];
+  if (!readings.length) { wall.innerHTML = '<p class="text-sm text-muted">No readings yet.</p>'; return; }
+
+  const grouped = _pulseGroupByMarker(readings);
+  let markers = Object.keys(grouped);
+
+  if (cat && cat !== 'all') {
+    const allowed = PULSE_CATMAP[cat] || [];
+    markers = markers.filter(m => allowed.includes(m));
+  }
+  if (!markers.length) {
+    wall.innerHTML = '<p class="text-sm text-muted" style="grid-column:1/-1">No readings in this body system.</p>';
+    return;
+  }
+
+  // Sort: abnormal/critical first, then borderline, then normal — most urgent on top
+  const stateRank = { critical: 0, abnormal: 1, borderline: 2, normal: 3 };
+  markers.sort((a, b) => {
+    const sa = stateRank[grouped[a].slice(-1)[0].state] ?? 9;
+    const sb = stateRank[grouped[b].slice(-1)[0].state] ?? 9;
+    return sa - sb;
+  });
+
+  const stateColor = s => ({normal:'#1E9E6A', borderline:'#F4A925', abnormal:'#E4572E', critical:'#991b1b'}[s] || '#8AA6B8');
+  const stateLabel = s => ({normal:'OK', borderline:'BDR', abnormal:'HI', critical:'CR'}[s] || s);
+
+  wall.innerHTML = markers.map(m => {
+    const series = grouped[m];
+    const latest = series[series.length - 1];
+    const first = series[0];
+    const values = series.map(r => r.value);
+    const col = stateColor(latest.state);
+    const change = series.length >= 2 ? ((latest.value - first.value) / first.value) * 100 : 0;
+    const arrow = Math.abs(change) < 1 ? '→' : (change > 0 ? '↑' : '↓');
+    const changeColor = Math.abs(change) < 1 ? 'var(--ink2)'
+      : ((change > 0) === ['Fasting Glucose','HbA1c','LDL Cholesterol','Triglycerides','ALT','AST','GGT','BUN','Creatinine','CRP','Uric Acid','TSH','VLDL Cholesterol'].includes(m)
+         ? 'var(--red)' : 'var(--green)');
+    return `<div class="pulse-tile" data-marker="${m}" onclick="focusPulseMarker('${m.replace(/'/g, "\\'")}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.3rem">
+        <b style="font-size:.72rem;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m}</b>
+        <span style="font-size:.55rem;font-weight:700;padding:.08rem .3rem;border-radius:4px;background:${col};color:#fff;flex-shrink:0">${stateLabel(latest.state)}</span>
+      </div>
+      <div style="margin:.2rem 0 .1rem">${_sparkline(values, col, 100, 24)}</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:.65rem">
+        <span style="font-weight:700;color:${col}">${latest.value}<span style="color:var(--ink2);font-weight:500;font-size:.58rem"> ${latest.unit||''}</span></span>
+        <span style="color:${changeColor};font-weight:600">${arrow} ${Math.abs(change).toFixed(0)}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function focusPulseMarker(name) {
+  const readings = window._pulseReadings || [];
+  const series = readings.filter(r => r.marker === name)
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  if (!series.length) return;
+
+  // Show chart wrap
+  document.getElementById('pulse-chart-wrap').style.display = 'block';
+  document.getElementById('pulse-chart-title').textContent =
+    `${name} — ${series[series.length-1].value} ${series[series.length-1].unit || ''}`;
+
+  // Build/update Chart.js chart
+  const canvas = document.getElementById('trendChart');
+  if (window._pulseChart) window._pulseChart.destroy();
+  const col = ({normal:'#1E9E6A', borderline:'#F4A925', abnormal:'#E4572E', critical:'#991b1b'}[series.slice(-1)[0].state]) || '#2BB4AC';
+  window._pulseChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: series.map(r => (r.date || '').slice(0, 10)),
+      datasets: [{
+        label: name,
+        data: series.map(r => r.value),
+        borderColor: col,
+        backgroundColor: col + '22',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: col,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        y: { beginAtZero: false, grid: { color: '#f1f5f9' } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+}
+
+function closePulseChart() {
+  document.getElementById('pulse-chart-wrap').style.display = 'none';
+  if (window._pulseChart) { window._pulseChart.destroy(); window._pulseChart = null; }
+}
+
+function togglePulseView() {
+  const chart = document.getElementById('pulse-chart-wrap');
+  const btn = document.getElementById('pulseViewToggle');
+  if (chart.style.display === 'none' || !chart.style.display) {
+    // Switch to overlay: show first abnormal marker
+    const readings = window._pulseReadings || [];
+    const grouped = _pulseGroupByMarker(readings);
+    const abn = Object.entries(grouped).find(([, s]) => ['abnormal','critical'].includes(s.slice(-1)[0].state));
+    const first = abn ? abn[0] : Object.keys(grouped)[0];
+    if (first) focusPulseMarker(first);
+    btn.textContent = '⊞ Grid';
+  } else {
+    closePulseChart();
+    btn.textContent = '⊞ Grid';
+  }
+}
+
+// ── OVERALL HEALTH (dashboard graph) ─────────────────────────────────────────
+function _classifyValue(v, lo, hi) {
+  if (lo == null && hi == null) return 'normal';
+  if (lo != null && v < lo * 0.7) return 'critical';
+  if (hi != null && v > hi * 1.3) return 'critical';
+  if (lo != null && v < lo * 0.9) return 'abnormal';
+  if (hi != null && v > hi * 1.1) return 'abnormal';
+  if (lo != null && v < lo) return 'borderline';
+  if (hi != null && v > hi) return 'borderline';
+  return 'normal';
+}
+
+const _STATE_SCORE = { normal: 100, borderline: 70, abnormal: 35, critical: 0 };
+
+function _rangeCutoffDate(range) {
+  if (range === 'all') return null;
+  const now = new Date();
+  const d = new Date(now);
+  const map = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 };
+  d.setMonth(d.getMonth() - (map[range] || 12));
+  return d;
+}
+
+function renderOverallHealth(range) {
+  const canvas = document.getElementById('overallChart');
+  if (!canvas) return;
+  const readings = window._pulseReadings || [];
+  if (!readings.length) return;
+
+  // Collect per-date scores
+  const cutoff = _rangeCutoffDate(range);
+  const perDate = {};  // date -> [scores]
+  readings.forEach(r => {
+    if (!r.series || !r.series.labels) return;
+    r.series.labels.forEach((d, i) => {
+      if (cutoff && new Date(d) < cutoff) return;
+      const v = r.series.data[i];
+      const state = _classifyValue(v, r.ref_lo, r.ref_hi);
+      const sc = _STATE_SCORE[state] ?? 70;
+      (perDate[d] = perDate[d] || []).push(sc);
+    });
+  });
+
+  const sortedDates = Object.keys(perDate).sort();
+  const scores = sortedDates.map(d => {
+    const arr = perDate[d];
+    return Math.round(arr.reduce((a, b) => a + b, 0) / arr.length);
+  });
+
+  // Update big number + trend
+  const latest = scores[scores.length - 1] ?? 0;
+  const first  = scores[0] ?? latest;
+  const diff   = latest - first;
+  document.getElementById('overall-score-big').textContent = latest;
+  const trendEl = document.getElementById('overall-score-trend');
+  if (trendEl) {
+    const arrow = diff === 0 ? '→' : (diff > 0 ? '▲' : '▼');
+    const col   = diff === 0 ? 'var(--ink2)' : (diff > 0 ? 'var(--green)' : 'var(--red)');
+    trendEl.textContent = `${arrow} ${Math.abs(diff)} pts over period`;
+    trendEl.style.color = col;
+  }
+
+  // Gradient-friendly color
+  const col = latest >= 75 ? '#1E9E6A' : (latest >= 50 ? '#F4A925' : '#E4572E');
+  if (window._overallChart) window._overallChart.destroy();
+  window._overallChart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: sortedDates,
+      datasets: [{
+        label: 'Overall Health',
+        data: scores,
+        borderColor: col,
+        backgroundColor: col + '22',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: col,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => `Health score: ${ctx.parsed.y} / 100`,
+          },
+        },
+      },
+      scales: {
+        y: { min: 0, max: 100, grid: { color: '#f1f5f9' },
+             ticks: { stepSize: 25, callback: (v) => v } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+}
+
+// ── TRENDS PAGE — grid of per-biomarker line charts ──────────────────────────
+window._trendChartInstances = window._trendChartInstances || {};
+
+function filterTrendCharts(cat, btn) {
+  if (btn) {
+    document.querySelectorAll('#trends-filter-row .card-action').forEach(b => {
+      b.style.fontWeight = ''; b.style.borderColor = ''; b.style.color = '';
+    });
+    btn.style.fontWeight = '700';
+    btn.style.borderColor = 'var(--teal)';
+    btn.style.color = 'var(--teal-d)';
+  }
+  renderTrendCharts(cat);
+}
+
+function renderTrendCharts(cat) {
+  const grid = document.getElementById('trends-chart-grid');
+  if (!grid) return;
+  const readings = window._pulseReadings || [];
+  if (!readings.length) {
+    grid.innerHTML = '<p class="text-sm text-muted">No readings yet.</p>';
+    return;
+  }
+
+  let markers = readings;
+  if (cat && cat !== 'all') {
+    const allowed = PULSE_CATMAP[cat] || [];
+    markers = readings.filter(r => allowed.includes(r.marker));
+  }
+  if (!markers.length) {
+    grid.innerHTML = '<p class="text-sm text-muted" style="grid-column:1/-1">No readings in this body system.</p>';
+    return;
+  }
+
+  // Sort: urgent first
+  const rank = { critical: 0, abnormal: 1, borderline: 2, normal: 3 };
+  markers.sort((a, b) => (rank[a.state] ?? 9) - (rank[b.state] ?? 9));
+
+  // Destroy any prior chart instances
+  Object.values(window._trendChartInstances).forEach(ch => { try { ch.destroy(); } catch(_){} });
+  window._trendChartInstances = {};
+
+  grid.innerHTML = markers.map((r, i) => {
+    const col = ({normal:'#1E9E6A', borderline:'#F4A925', abnormal:'#E4572E', critical:'#991b1b'}[r.state] || '#2BB4AC');
+    const safeMarker = (r.marker || '').replace(/[^a-z0-9]/gi, '_');
+    const id = `tchart_${safeMarker}_${i}`;
+    const refTxt = (r.ref_lo != null && r.ref_hi != null)
+      ? `ref ${r.ref_lo}–${r.ref_hi}${r.unit ? ' ' + r.unit : ''}`
+      : (r.unit || '');
+    return `<div class="card" style="padding:.85rem 1rem;margin:0">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.15rem">
+        <b style="font-size:.88rem;color:var(--ink)">${r.marker}</b>
+        <span style="font-size:.7rem;color:${col};font-weight:700">${r.value}<span style="font-weight:500;color:var(--ink2)"> ${r.unit||''}</span></span>
+      </div>
+      <div style="font-size:.65rem;color:var(--ink2);margin-bottom:.35rem">${refTxt}</div>
+      <div class="chart-wrap" style="height:130px"><canvas id="${id}"></canvas></div>
+    </div>`;
+  }).join('');
+
+  // Build each chart after DOM is populated
+  requestAnimationFrame(() => {
+    markers.forEach((r, i) => {
+      const col = ({normal:'#1E9E6A', borderline:'#F4A925', abnormal:'#E4572E', critical:'#991b1b'}[r.state] || '#2BB4AC');
+      const safeMarker = (r.marker || '').replace(/[^a-z0-9]/gi, '_');
+      const id = `tchart_${safeMarker}_${i}`;
+      const canvas = document.getElementById(id);
+      if (!canvas || !r.series) return;
+      try {
+        window._trendChartInstances[id] = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels: r.series.labels,
+            datasets: [{
+              label: r.marker,
+              data: r.series.data,
+              borderColor: col,
+              backgroundColor: col + '22',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 3,
+              pointBackgroundColor: col,
+            }],
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+            scales: {
+              y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 9 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+            },
+          },
+        });
+      } catch (e) { console.warn('chart build failed for', id, e); }
+    });
+  });
+}
+
+// ── AI CHAT ───────────────────────────────────────────────────────────────────
+let _chatHistory = [];
+let _chatInited = false;
+
+function initChat() {
+  if (_chatInited) return;
+  _chatInited = true;
+  const msgs = document.getElementById('chat-msgs');
+  if (msgs && msgs.children.length === 0) {
+    appendChatBubble('ai', 'Hello! I\'m your AI health assistant. Ask me anything about your lab results, what they mean, or how to improve them.');
+  }
+}
+
+function appendChatBubble(role, text) {
+  const msgs = document.getElementById('chat-msgs');
+  if (!msgs) return;
+  const isUser = role === 'user';
+  const div = document.createElement('div');
+  div.style.cssText = isUser
+    ? 'align-self:flex-end;background:var(--teal);color:#fff;padding:.6rem 1rem;border-radius:12px 12px 2px 12px;max-width:72%;font-size:.875rem;white-space:pre-wrap'
+    : 'align-self:flex-start;background:var(--white);border:1px solid var(--border);padding:.6rem 1rem;border-radius:12px 12px 12px 2px;max-width:72%;font-size:.875rem;white-space:pre-wrap';
+  div.innerHTML = isUser ? escHtml(text) : simpleMarkdown(text);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const text = (inp.value || '').trim();
+  if (!text) return;
+  inp.value = '';
+  _chatHistory.push({role:'user', content: text});
+  appendChatBubble('user', text);
+  // Spinner
+  const spinner = document.createElement('div');
+  spinner.style.cssText = 'align-self:flex-start;color:var(--ink2);font-size:.8rem;padding:.4rem 0';
+  spinner.textContent = 'Analysing your results…';
+  const msgs = document.getElementById('chat-msgs');
+  if (msgs) msgs.appendChild(spinner);
+  try {
+    const r = await fetch('/api/ai/chat', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({messages: _chatHistory}),
+    });
+    const data = await r.json();
+    if (spinner.parentNode) spinner.remove();
+    const reply = data.reply || 'Sorry, I could not generate a response.';
+    _chatHistory.push({role:'assistant', content: reply});
+    appendChatBubble('ai', reply);
+  } catch(e) {
+    if (spinner.parentNode) spinner.remove();
+    appendChatBubble('ai', 'AI unavailable right now. Please try again.');
+  }
+}
+
+// ── MESSAGES PAGE ─────────────────────────────────────────────────────────────
+let _messagesLoaded = false;
+let _messagesData = [];
+
+async function loadMessagesPage() {
+  const listEl = document.getElementById('inbox-list');
+  if (!listEl) return;
+  if (_messagesLoaded) { renderInbox(_messagesData); return; }
+  listEl.innerHTML = '<p class="text-sm text-muted">Loading…</p>';
+  try {
+    const r = await fetch('/api/patient/messages');
+    _messagesData = await r.json();
+    _messagesLoaded = true;
+    renderInbox(_messagesData);
+  } catch(e) {
+    listEl.innerHTML = '<p class="text-sm text-muted">Could not load messages.</p>';
+  }
+}
+
+function renderInbox(messages) {
+  const listEl = document.getElementById('inbox-list');
+  if (!listEl) return;
+  const unreadCount = messages.filter(m => m.unread).length;
+  const label = document.getElementById('inbox-unread-label');
+  if (label) label.textContent = unreadCount ? unreadCount + ' unread' : 'All read';
+  if (!messages.length) { listEl.innerHTML = '<p class="text-sm text-muted" style="padding:.5rem 0">No messages yet.</p>'; return; }
+  listEl.innerHTML = messages.map((m, i) => `
+    <div class="msg-row" style="cursor:pointer" onclick="expandMessage(${i})">
+      <div class="msg-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-d))">${m.avatar_initials}</div>
+      <div class="msg-body">
+        <div class="msg-top"><span class="msg-name">${escHtml(m.from)}</span><span class="msg-time">${m.time}</span></div>
+        <div class="msg-preview"><strong>${escHtml(m.subject||'')}</strong>${m.subject?' — ':''}${escHtml(m.preview)}</div>
+      </div>
+      ${m.unread ? '<div class="msg-unread"></div>' : ''}
+    </div>`).join('');
+}
+
+function expandMessage(idx) {
+  const m = _messagesData[idx];
+  if (!m) return;
+  const exp = document.getElementById('inbox-expanded');
+  if (!exp) return;
+  if (exp.dataset.idx == idx && exp.style.display !== 'none') { exp.style.display = 'none'; return; }
+  exp.dataset.idx = idx;
+  exp.style.display = 'block';
+  exp.innerHTML = `<div style="margin-bottom:.5rem"><strong>${escHtml(m.subject||'(no subject)')}</strong> <span class="text-xs text-muted">· from ${escHtml(m.from)} · ${m.time}</span></div>${escHtml(m.preview)}`;
+  // Mark read
+  if (m.unread) fetch('/api/patient/messages'); // server will mark read on next load
+}
+
+async function sendPatientMessage() {
+  const subject = document.getElementById('msg-subject').value.trim();
+  const body = document.getElementById('msg-body').value.trim();
+  const statusEl = document.getElementById('msg-send-status');
+  if (!body) { statusEl.style.display='block'; statusEl.style.color='var(--red)'; statusEl.textContent='Please enter a message.'; return; }
+  statusEl.style.display='block'; statusEl.style.color='var(--ink2)'; statusEl.textContent='Sending…';
+  try {
+    const r = await fetch('/api/patient/send-message', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({subject, body}),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      statusEl.style.color='var(--green)'; statusEl.textContent='Message sent!';
+      document.getElementById('msg-body').value='';
+      document.getElementById('msg-subject').value='';
+    } else {
+      statusEl.style.color='var(--red)'; statusEl.textContent=data.error||'Failed to send.';
+    }
+  } catch(e) { statusEl.style.color='var(--red)'; statusEl.textContent='Network error.'; }
+}
+
+// ── MEDS PAGE ─────────────────────────────────────────────────────────────────
+let _medsLoaded = false;
+
+async function loadMedsPage() {
+  const container = document.getElementById('meds-cards');
+  if (!container) return;
+  if (_medsLoaded) return;
+  container.innerHTML = '<p class="text-sm text-muted">Loading…</p>';
+  try {
+    const r = await fetch('/api/patient/medicines');
+    const meds = await r.json();
+    _medsLoaded = true;
+    if (!meds.length) { container.innerHTML = '<p class="text-sm text-muted">No active prescriptions.</p>'; return; }
+    container.innerHTML = meds.map(m => `
+      <div class="card" style="margin-bottom:.65rem">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div style="font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:.2rem">${escHtml(m.name)}</div>
+            <div class="text-sm text-muted">${escHtml(m.dose)} · ${escHtml(m.freq)}</div>
+            ${m.notes?`<div class="text-xs text-muted" style="margin-top:.3rem">${escHtml(m.notes)}</div>`:''}
+          </div>
+          <span class="status-pill sp-normal" style="flex-shrink:0;margin-top:.2rem">Active</span>
+        </div>
+        ${m.prescriber?`<div class="text-xs text-muted" style="margin-top:.5rem">Prescribed by ${escHtml(m.prescriber)}</div>`:''}
+      </div>`).join('');
+  } catch(e) {
+    container.innerHTML = '<p class="text-sm text-muted">Could not load medicines.</p>';
+  }
+}
+
+// ── REPORT PREVIEW ────────────────────────────────────────────────────────────
+async function loadReportPreview() {
+  const stats = document.getElementById('report-preview-stats');
+  if (!stats || stats.children.length > 0) return;
+  if (_readingsData.length) {
+    const abnCount = _readingsData.filter(r => r.state === 'abnormal' || r.state === 'critical').length;
+    stats.innerHTML = `
+      <div class="mstat"><div class="mstat-label">Biomarkers</div><div class="mstat-value teal">${_readingsData.length}</div></div>
+      <div class="mstat"><div class="mstat-label">Abnormal</div><div class="mstat-value" style="color:var(--red)">${abnCount}</div></div>
+      <div class="mstat"><div class="mstat-label">Includes AI</div><div class="mstat-value" style="color:var(--green)">Yes</div></div>`;
+  }
+}
+
+async function downloadReport() {
+  const statusEl = document.getElementById('report-status');
+  statusEl.style.display='block'; statusEl.textContent='Generating PDF…';
+  try {
+    const r = await fetch('/api/patient/pdf-report');
+    if (!r.ok) { const d = await r.json(); statusEl.textContent = d.error||'Error generating PDF.'; return; }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='MHL_Report.pdf'; a.click();
+    URL.revokeObjectURL(url);
+    statusEl.textContent = 'Download started!';
+  } catch(e) { statusEl.textContent = 'Error: ' + e.message; }
+}
+
+// ── UPLOAD ────────────────────────────────────────────────────────────────────
+async function uploadReport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('upload-status');
+  const resultsEl = document.getElementById('upload-results');
+  statusEl.style.display='block'; statusEl.style.color='var(--ink2)'; statusEl.textContent='Uploading and parsing…';
+  resultsEl.style.display='none';
+  const formData = new FormData();
+  formData.append('file', file);
+  try {
+    const r = await fetch('/api/patient/upload', {method:'POST', body: formData});
+    const data = await r.json();
+    if (data.ok && data.rows && data.rows.length) {
+      statusEl.style.color='var(--green)'; statusEl.textContent=`Parsed ${data.rows.length} biomarker(s) from ${file.name}. Date: ${data.date||'today'}.`;
+      const table = document.getElementById('upload-results-table');
+      const hdr = table.querySelector('tr:first-child');
+      table.innerHTML=''; table.appendChild(hdr);
+      data.rows.forEach(row => {
+        table.insertAdjacentHTML('beforeend', `<tr><td>${escHtml(row.biomarker)}</td><td><strong>${row.value}</strong></td><td>${escHtml(row.unit||'')}</td></tr>`);
+      });
+      resultsEl.style.display='block';
+    } else {
+      statusEl.style.color='var(--red)'; statusEl.textContent=data.error||'No biomarker data found in this file.';
+    }
+  } catch(e) { statusEl.style.color='var(--red)'; statusEl.textContent='Upload error: '+e.message; }
+}
+
+// ── CLINICIAN: COHORT FULL PAGE ───────────────────────────────────────────────
+let _cohortLoaded = false;
+let _cohortData = [];
+
+async function loadCohortPage() {
+  const table = document.getElementById('cohort-full-table');
+  if (!table) return;
+  if (_cohortLoaded) { renderCohortTable(_cohortData); return; }
+  document.getElementById('cohort-count-label').textContent = 'Loading…';
+  try {
+    const r = await fetch('/api/clinician/cohort');
+    _cohortData = await r.json();
+    _cohortLoaded = true;
+    renderCohortTable(_cohortData);
+  } catch(e) {}
+}
+
+function renderCohortTable(cohort) {
+  const table = document.getElementById('cohort-full-table');
+  if (!table) return;
+  document.getElementById('cohort-count-label').textContent = cohort.length + ' patients';
+  const hdr = table.querySelector('tr:first-child');
+  table.innerHTML=''; table.appendChild(hdr);
+  const riskClass = r => ({HIGH:'sp-abnormal',MEDIUM:'sp-borderline',LOW:'sp-normal'}[r]||'sp-normal');
+  const riskLabel = r => ({HIGH:'High Risk',MEDIUM:'Borderline',LOW:'Low Risk'}[r]||r);
+  cohort.forEach(p => {
+    table.insertAdjacentHTML('beforeend', `<tr style="cursor:pointer" onclick="loadPatient360('${escHtml(p.pid)}','${escHtml(p.name)}')">
+      <td class="fw-600">${escHtml(p.name)}</td>
+      <td>${p.age}${p.sex}</td>
+      <td>${escHtml(p.glucose_status||'—')}</td>
+      <td><span class="status-pill ${riskClass(p.risk)}">${riskLabel(p.risk)}</span></td>
+      <td>${p.score}</td>
+      <td class="text-sm text-muted">${(p.markers||[]).join(', ')||'—'}</td>
+      <td><button class="card-action" onclick="event.stopPropagation();loadPatient360('${escHtml(p.pid)}','${escHtml(p.name)}')">View →</button></td>
+    </tr>`);
+  });
+}
+
+async function loadPatient360(pid, name) {
+  const panel = document.getElementById('patient360-panel');
+  const title = document.getElementById('p360-title');
+  const content = document.getElementById('p360-content');
+  panel.style.display='block';
+  title.textContent = name + ' — Patient 360';
+  // wire message button
+  const msgBtn = document.getElementById('p360-msg-btn');
+  msgBtn.style.display = 'inline-flex';
+  msgBtn.dataset.pid = pid;
+  msgBtn.dataset.name = name;
+  document.getElementById('p360-msg-name').textContent = name;
+  document.getElementById('p360-msg-box').style.display = 'none';
+  document.getElementById('p360-msg-text').value = '';
+  document.getElementById('p360-msg-status').style.display = 'none';
+  content.innerHTML = '<p class="text-sm text-muted">Loading…</p>';
+  panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  try {
+    const r = await fetch('/api/clinician/patient/' + encodeURIComponent(pid));
+    const data = await r.json();
+    const riskClass = s => ({HIGH:'sp-abnormal',MEDIUM:'sp-borderline',LOW:'sp-normal'}[s]||'sp-normal');
+    const stateClass = s => ({normal:'sp-normal',borderline:'sp-borderline',abnormal:'sp-abnormal',critical:'sp-abnormal'}[s]||'sp-normal');
+    const p = data.patient||{};
+    const readingRows = (data.readings||[]).map(r => `<tr>
+      <td>${escHtml(r.marker)}</td>
+      <td><strong>${r.value} ${escHtml(r.unit||'')}</strong></td>
+      <td>${r.ref_lo??''}${r.ref_hi!=null?'–'+r.ref_hi:''}</td>
+      <td><span class="status-pill ${stateClass(r.state)}">${r.state}</span></td>
+      <td class="text-sm" style="color:${r.trend==='up'?'var(--red)':r.trend==='down'?'var(--green)':'var(--ink2)'}">${r.trend==='up'?'↑':r.trend==='down'?'↓':'→'}</td>
+    </tr>`).join('');
+    const presRows = (data.prescriptions||[]).filter(m=>m.active).map(m => `<tr>
+      <td class="fw-600">${escHtml(m.name)}</td><td>${escHtml(m.dose||'')}</td><td>${escHtml(m.frequency||'')}</td><td class="text-sm text-muted">${escHtml(m.prescriber||'')}</td>
+    </tr>`).join('');
+    content.innerHTML = `
+      <div class="kpi-row kpi-row-4" style="margin-bottom:.85rem">
+        <div class="kpi-card"><div class="kpi-label">Health Score<span class="tip-sup">i<span class="tip-pop down">Composite score (0–100) based on how many biomarkers fall within normal ranges, weighted by clinical risk. ≥75 = Good · 50–74 = Moderate · &lt;50 = Needs attention.</span></span></div><div class="kpi-value">${data.score}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Risk<span class="tip-sup">i<span class="tip-pop down">Overall clinical risk tier (Low / Moderate / High) derived from the patient's abnormal markers and trends. Use as a triage signal, not a diagnosis.</span></span></div><div class="kpi-value"><span class="status-pill ${riskClass(data.risk)}">${data.risk}</span></div></div>
+        <div class="kpi-card"><div class="kpi-label">Age / Sex<span class="tip-sup">i<span class="tip-pop down">Patient demographics from the MHL record. Used to apply age- and sex-adjusted reference ranges.</span></span></div><div class="kpi-value">${p.age||'—'} ${p.sex||''}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Next Visit<span class="tip-sup">i<span class="tip-pop down">The patient's next scheduled appointment date. Blank if none is on file.</span></span></div><div class="kpi-value" style="font-size:1.1rem">${(p.next_appointment||'—').slice(0,10)}</div></div>
+      </div>
+      <div class="two-col two-col-6-4">
+        <div>
+          <div class="card-title" style="margin-bottom:.5rem">Biomarker Readings</div>
+          <table class="bio-table" style="margin-bottom:.85rem">
+            <tr><th>Marker</th><th>Value</th><th>Ref</th><th>Status</th><th>Trend</th></tr>
+            ${readingRows || '<tr><td colspan="5" class="text-muted text-sm">No readings.</td></tr>'}
+          </table>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:.5rem">Prescriptions</div>
+          <table class="bio-table">
+            <tr><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Prescriber</th></tr>
+            ${presRows || '<tr><td colspan="4" class="text-muted text-sm">No prescriptions.</td></tr>'}
+          </table>
+        </div>
+      </div>`;
+  } catch(e) {
+    content.innerHTML = '<p class="text-sm text-muted">Could not load patient data.</p>';
+  }
+}
+
+// ── CLINICIAN: MESSAGES ───────────────────────────────────────────────────────
+let _clinicianMsgLoaded = false;
+
+async function loadClinicianMessages() {
+  const sentList = document.getElementById('clinician-sent-list');
+  // Load patient list for dropdown
+  const toSelect = document.getElementById('clinician-msg-to');
+  if (toSelect && toSelect.options.length <= 1) {
+    try {
+      const r = await fetch('/api/clinician/patients-list');
+      const patients = await r.json();
+      patients.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.pid;
+        opt.textContent = p.name + ' (' + p.pid + ')';
+        toSelect.appendChild(opt);
+      });
+    } catch(e) {}
+  }
+  if (_clinicianMsgLoaded) return;
+  if (!sentList) return;
+  sentList.innerHTML = '<p class="text-sm text-muted">Loading…</p>';
+  try {
+    const r = await fetch('/api/clinician/messages');
+    const sent = await r.json();
+    _clinicianMsgLoaded = true;
+    if (!sent.length) { sentList.innerHTML = '<p class="text-sm text-muted">No sent messages yet.</p>'; return; }
+    sentList.innerHTML = sent.map(m => `
+      <div class="msg-row">
+        <div class="msg-avatar" style="background:linear-gradient(135deg,var(--teal),var(--teal-d))">${(m.from||'').slice(0,2).toUpperCase()}</div>
+        <div class="msg-body">
+          <div class="msg-top"><span class="msg-name">To: ${escHtml(m.from)}</span><span class="msg-time">${m.time}</span></div>
+          <div class="msg-preview"><strong>${escHtml(m.subject||'')}</strong>${m.subject?' — ':''}${escHtml(m.preview)}</div>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    sentList.innerHTML = '<p class="text-sm text-muted">Could not load messages.</p>';
+  }
+}
+
+async function sendClinicianMessage() {
+  const to   = document.getElementById('clinician-msg-to').value;
+  const subj = document.getElementById('clinician-msg-subject').value.trim();
+  const body = document.getElementById('clinician-msg-body').value.trim();
+  const statusEl = document.getElementById('clinician-msg-status');
+  if (!to || !body) { statusEl.style.display='block'; statusEl.style.color='var(--red)'; statusEl.textContent='Select patient and enter a message.'; return; }
+  statusEl.style.display='block'; statusEl.style.color='var(--ink2)'; statusEl.textContent='Sending…';
+  try {
+    const r = await fetch('/api/clinician/send-message', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({to_patient_id: to, subject: subj, body}),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      statusEl.style.color='var(--green)'; statusEl.textContent='Message sent!';
+      document.getElementById('clinician-msg-body').value='';
+      document.getElementById('clinician-msg-subject').value='';
+      _clinicianMsgLoaded = false; // refresh sent list
+    } else {
+      statusEl.style.color='var(--red)'; statusEl.textContent=data.error||'Failed.';
+    }
+  } catch(e) { statusEl.style.color='var(--red)'; statusEl.textContent='Network error.'; }
+}
+
+// ── ADMIN DASHBOARD ───────────────────────────────────────────────────────────
+async function loadAdminPage() {
+  try {
+    const r = await fetch('/api/admin/users');
+    const users = await r.json();
+
+    document.getElementById('admin-kpi-users').textContent = users.length;
+    document.getElementById('admin-kpi-patients').textContent = users.filter(u=>u.role==='patient').length;
+    document.getElementById('admin-kpi-clinicians').textContent = users.filter(u=>u.role==='clinician').length;
+    document.getElementById('admin-kpi-admins').textContent = users.filter(u=>u.role==='admin').length;
+
+    const table = document.getElementById('admin-users-table');
+    if (table) {
+      const hdr = table.querySelector('tr:first-child');
+      table.innerHTML=''; table.appendChild(hdr);
+      const rolePill = r => {
+        const c = {patient:'sp-normal',family:'',clinician:'sp-borderline',admin:'sp-abnormal'}[r]||'';
+        const style = r==='family' ? ' style="background:var(--teal-lt);color:var(--teal-d)"' : '';
+        return `<span class="status-pill ${c}"${style}>${r.charAt(0).toUpperCase()+r.slice(1)}</span>`;
+      };
+      users.forEach(u => {
+        table.insertAdjacentHTML('beforeend', `<tr>
+          <td class="fw-600">${escHtml(u.name||u.email)}</td>
+          <td class="text-muted">${escHtml(u.email)}</td>
+          <td>${rolePill(u.role)}</td>
+          <td class="text-muted text-sm">${escHtml(u.patient_id||'—')}</td>
+          <td class="text-muted text-sm">${(u.created||'').slice(0,10)}</td>
+          <td><button class="card-action" style="color:var(--red);border-color:var(--red)" onclick="deleteUser('${escHtml(u.email)}')">Delete</button></td>
+        </tr>`);
+      });
+    }
+
+    // Audit preview
+    try {
+      const ar = await fetch('/api/admin/audit');
+      const audit = await ar.json();
+      const ap = document.getElementById('admin-audit-preview');
+      if (ap && audit.length) {
+        const hdr = ap.querySelector('tr:first-child');
+        ap.innerHTML=''; ap.appendChild(hdr);
+        audit.slice(0,5).forEach(a => {
+          ap.insertAdjacentHTML('beforeend', `<tr>
+            <td class="text-sm text-muted">${(a.ts||'').slice(0,19)}</td>
+            <td class="text-muted text-sm">${escHtml(a.email||a.user||'')}</td>
+            <td>${escHtml(a.action||a.event||'')}</td>
+          </tr>`);
+        });
+      }
+    } catch(e) {}
+  } catch(e) {
+    console.error('loadAdminPage error:', e);
+  }
+}
+
+function toggleAddUserForm() {
+  const f = document.getElementById('add-user-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+async function createUser() {
+  const name  = document.getElementById('au-name').value.trim();
+  const email = document.getElementById('au-email').value.trim();
+  const pw    = document.getElementById('au-pass').value;
+  const role  = document.getElementById('au-role').value;
+  const pid   = document.getElementById('au-pid').value.trim();
+  const statusEl = document.getElementById('au-status');
+  statusEl.style.display='block'; statusEl.style.color='var(--ink2)'; statusEl.textContent='Creating…';
+  try {
+    const r = await fetch('/api/admin/create-user', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email, password: pw, role, patient_id: pid}),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      statusEl.style.color='var(--green)'; statusEl.textContent='User created!';
+      document.getElementById('add-user-form').style.display='none';
+      loadAdminPage(); // refresh table
+    } else {
+      statusEl.style.color='var(--red)'; statusEl.textContent=data.message||'Error.';
+    }
+  } catch(e) { statusEl.style.color='var(--red)'; statusEl.textContent='Network error.'; }
+}
+
+async function deleteUser(email) {
+  if (!confirm('Delete user ' + email + '?')) return;
+  try {
+    const r = await fetch('/api/admin/user/' + encodeURIComponent(email), {method:'DELETE'});
+    const data = await r.json();
+    if (data.ok) loadAdminPage();
+    else alert(data.error||'Could not delete user.');
+  } catch(e) { alert('Network error.'); }
+}
+
+// ── TREND CHART: TIME-RANGE FILTER ───────────────────────────────────────────
+function filterTrendChart(range) {
+  if (!window._trendAllData) return; // chart not loaded yet
+  const now = new Date();
+  let cutoff = new Date(0);
+  if (range === '3m') cutoff = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
+  else if (range === '6m') cutoff = new Date(now.getFullYear(), now.getMonth() - 6, now.getDate());
+  else if (range === '1y') cutoff = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+  const chart = Chart.getChart('trendChart');
+  if (!chart) return;
+  chart.data.datasets.forEach((ds, di) => {
+    const all = window._trendAllData[di];
+    const filtered = all.filter(pt => range === 'all' || new Date(pt.x) >= cutoff);
+    ds.data = filtered;
+  });
+  chart.update();
+}
+
+// ── COHORT: MESSAGES PANEL ────────────────────────────────────────────────────
+async function loadCohortMessages() {
+  const listEl = document.getElementById('cohort-msg-list');
+  const badgeEl = document.getElementById('cohort-msg-badge');
+  const toSel = document.getElementById('cohort-msg-to');
+  if (!listEl) return;
+  try {
+    const [msgs, patients] = await Promise.all([
+      fetch('/api/clinician/messages').then(r=>r.json()),
+      fetch('/api/clinician/patients-list').then(r=>r.json()),
+    ]);
+    // Populate quick-reply dropdown
+    if (toSel && Array.isArray(patients)) {
+      toSel.innerHTML = '<option value="">— select patient —</option>';
+      patients.forEach(p => {
+        toSel.insertAdjacentHTML('beforeend', `<option value="${escHtml(p.pid)}">${escHtml(p.name)}</option>`);
+      });
+    }
+    // Populate cohort-msg-to in messages page too
+    const clMsgTo = document.getElementById('clinician-msg-to');
+    if (clMsgTo && Array.isArray(patients)) {
+      clMsgTo.innerHTML = '<option value="">— select patient —</option>';
+      patients.forEach(p => {
+        clMsgTo.insertAdjacentHTML('beforeend', `<option value="${escHtml(p.pid)}">${escHtml(p.name)}</option>`);
+      });
+    }
+    if (!Array.isArray(msgs) || msgs.length === 0) {
+      listEl.innerHTML = '<p class="text-sm text-muted">No sent messages yet.</p>';
+      return;
+    }
+    if (badgeEl) { badgeEl.textContent = msgs.length + ' sent'; }
+    listEl.innerHTML = msgs.slice(0,4).map(m => `
+      <div class="msg-row">
+        <div class="msg-avatar">${escHtml((m.from||'?').slice(0,2).toUpperCase())}</div>
+        <div class="msg-body">
+          <div class="msg-top"><span class="msg-name">To: ${escHtml(m.from)}</span><span class="msg-time">${escHtml(m.time||'')}</span></div>
+          <div class="msg-preview">${escHtml(m.preview||m.subject||'')}</div>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    listEl.innerHTML = '<p class="text-sm text-muted">Could not load messages.</p>';
+  }
+}
+
+async function sendCohortMessage() {
+  const to   = document.getElementById('cohort-msg-to').value;
+  const body = document.getElementById('cohort-msg-body').value.trim();
+  const statusEl = document.getElementById('cohort-msg-status');
+  if (!to || !body) { statusEl.style.display='block'; statusEl.style.color='var(--red)'; statusEl.textContent='Select a patient and enter a message.'; return; }
+  statusEl.style.display='block'; statusEl.style.color='var(--ink2)'; statusEl.textContent='Sending…';
+  try {
+    const r = await fetch('/api/clinician/send-message', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({to_patient_id: to, subject:'', body}),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      statusEl.style.color='var(--green)'; statusEl.textContent='Sent!';
+      document.getElementById('cohort-msg-body').value='';
+      setTimeout(()=>{statusEl.style.display='none';}, 2500);
+    } else {
+      statusEl.style.color='var(--red)'; statusEl.textContent=data.error||'Error.';
+    }
+  } catch(e) { statusEl.style.color='var(--red)'; statusEl.textContent='Network error.'; }
+}
+
+function toggleP360Msg() {
+  const box = document.getElementById('p360-msg-box');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  if (box.style.display === 'block') document.getElementById('p360-msg-text').focus();
+}
+
+async function sendP360Msg() {
+  const btn = document.getElementById('p360-msg-btn');
+  const pid = btn.dataset.pid;
+  const body = document.getElementById('p360-msg-text').value.trim();
+  const statusEl = document.getElementById('p360-msg-status');
+  if (!body) { statusEl.style.display='block'; statusEl.style.color='var(--red)'; statusEl.textContent='Please enter a message.'; return; }
+  statusEl.style.display='block'; statusEl.style.color='var(--ink2)'; statusEl.textContent='Sending…';
+  try {
+    const r = await fetch('/api/clinician/send-message', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({to_patient_id: pid, subject:'', body}),
+    });
+    const data = await r.json();
+    if (data.ok) {
+      statusEl.style.color='var(--teal)'; statusEl.textContent='Message sent!';
+      document.getElementById('p360-msg-text').value='';
+      setTimeout(()=>{ document.getElementById('p360-msg-box').style.display='none'; statusEl.style.display='none'; }, 2000);
+    } else {
+      statusEl.style.color='var(--red)'; statusEl.textContent=data.error||'Error.';
+    }
+  } catch(e) { statusEl.style.color='var(--red)'; statusEl.textContent='Network error.'; }
+}
+
+// ── DASHBOARD EDIT MODE ───────────────────────────────────────────────────────
+const WIDGET_CATALOG = [
+  {id:'health-score',    label:'Health Score',       sub:'KPI card with score and trend'},
+  {id:'abnormal-markers',label:'Abnormal Markers',   sub:'Count of out-of-range biomarkers'},
+  {id:'quarter-goal',    label:'Quarter Health Goal', sub:'Gauge showing quarterly progress'},
+  {id:'biomarker-trends',label:'Overall Health',       sub:'Composite health score over time'},
+  {id:'ai-summary',      label:'AI Summary',          sub:'Plain-language AI interpretation'},
+  {id:'key-results',     label:'Key Results',         sub:'Table of latest biomarker values'},
+  {id:'messages',        label:'Messages',            sub:'Recent inbox messages preview'},
+  {id:'next-visit',      label:'Next Visit / Stats',  sub:'Bottom row: next visit, last test, meds'},
+];
+
+function toggleDashEdit() {
+  const editing = document.body.classList.toggle('dash-editing');
+  const btn = document.getElementById('dashEditBtn');
+  btn.classList.toggle('active', editing);
+  btn.title = editing ? 'Done editing' : 'Customise dashboard';
+}
+
+function removeWidget(btn) {
+  const widget = btn.closest('.dash-widget');
+  if (!widget) return;
+  widget.style.transition = 'opacity .2s,transform .2s';
+  widget.style.opacity = '0';
+  widget.style.transform = 'scale(.97)';
+  setTimeout(() => { widget.style.display = 'none'; }, 200);
+  const id = widget.dataset.widget;
+  const hidden = JSON.parse(localStorage.getItem('mhl_hidden_widgets') || '[]');
+  if (!hidden.includes(id)) hidden.push(id);
+  localStorage.setItem('mhl_hidden_widgets', JSON.stringify(hidden));
+}
+
+function _getSpan(widget) {
+  if (widget.classList.contains('span-3')) return 3;
+  if (widget.classList.contains('span-2')) return 2;
+  return 1;
+}
+function _setSpan(widget, span) {
+  span = Math.max(1, Math.min(3, span));
+  widget.classList.remove('span-1','span-2','span-3');
+  widget.classList.add('span-' + span);
+  // persist
+  const spans = JSON.parse(localStorage.getItem('mhl_widget_spans') || '{}');
+  spans[widget.dataset.widget] = span;
+  localStorage.setItem('mhl_widget_spans', JSON.stringify(spans));
+}
+function shrinkWidget(btn) { const w = btn.closest('.dash-widget'); _setSpan(w, _getSpan(w) - 1); }
+function growWidget(btn)   { const w = btn.closest('.dash-widget'); _setSpan(w, _getSpan(w) + 1); }
+
+function applyStoredSpans() {
+  const spans = JSON.parse(localStorage.getItem('mhl_widget_spans') || '{}');
+  Object.entries(spans).forEach(([id, span]) => {
+    const el = document.querySelector(`.dash-widget[data-widget="${id}"]`);
+    if (el) { el.classList.remove('span-1','span-2','span-3'); el.classList.add('span-' + span); }
+  });
+}
+
+// ── BIOMARKER FILTER ──────────────────────────────────────────────────────────
+function filterBiomarkerChart(marker) {
+  const chart = Chart.getChart('trendChart');
+  if (!chart) return;
+  chart.data.datasets.forEach(ds => {
+    ds.hidden = marker !== 'all' && ds.label !== marker;
+  });
+  chart.update();
+}
+
+function openDashAddPanel() {
+  const panel = document.getElementById('dashAddPanel');
+  const list  = document.getElementById('widgetOptionsList');
+  const hidden = JSON.parse(localStorage.getItem('mhl_hidden_widgets') || '[]');
+  list.innerHTML = WIDGET_CATALOG.map(w => `
+    <div class="widget-option ${hidden.includes(w.id) ? '' : 'selected'}" data-wid="${w.id}" onclick="toggleWidgetOption(this)">
+      <input type="checkbox" ${hidden.includes(w.id) ? '' : 'checked'} onclick="event.stopPropagation()">
+      <div><div class="widget-option-label">${w.label}</div><div class="widget-option-sub">${w.sub}</div></div>
+    </div>`).join('');
+  panel.classList.add('open');
+}
+
+function closeDashAddPanel() {
+  document.getElementById('dashAddPanel').classList.remove('open');
+}
+
+function toggleWidgetOption(el) {
+  el.classList.toggle('selected');
+  el.querySelector('input[type=checkbox]').checked = el.classList.contains('selected');
+}
+
+function applyWidgetSelection() {
+  const hidden = [];
+  document.querySelectorAll('.widget-option').forEach(el => {
+    if (!el.classList.contains('selected')) hidden.push(el.dataset.wid);
+  });
+  localStorage.setItem('mhl_hidden_widgets', JSON.stringify(hidden));
+  // Show/hide widgets
+  document.querySelectorAll('.dash-widget').forEach(w => {
+    const id = w.dataset.widget;
+    if (hidden.includes(id)) {
+      w.style.display = 'none';
+    } else {
+      w.style.display = '';
+      w.style.opacity = '1';
+      w.style.transform = '';
+    }
+  });
+  closeDashAddPanel();
+}
+
+function applyStoredWidgetPrefs() {
+  const hidden = JSON.parse(localStorage.getItem('mhl_hidden_widgets') || '[]');
+  hidden.forEach(id => {
+    const el = document.querySelector(`.dash-widget[data-widget="${id}"]`);
+    if (el) el.style.display = 'none';
+  });
+}
+
+// Hook add-row click to open panel
+document.addEventListener('click', e => {
+  if (e.target.closest('.dash-add-row')) openDashAddPanel();
+  if (e.target === document.getElementById('dashAddPanel')) closeDashAddPanel();
+});
+
+// ── ADMIN: AUDIT PAGE ─────────────────────────────────────────────────────────
+async function loadAuditPage() {
+  const table = document.getElementById('audit-full-table');
+  const empty = document.getElementById('audit-empty');
+  if (!table) return;
+  try {
+    const r = await fetch('/api/admin/audit');
+    const audit = await r.json();
+    if (!audit.length) { if (empty) empty.style.display='block'; return; }
+    if (empty) empty.style.display='none';
+    const hdr = table.querySelector('tr:first-child');
+    table.innerHTML=''; table.appendChild(hdr);
+    audit.forEach(a => {
+      table.insertAdjacentHTML('beforeend', `<tr>
+        <td class="text-sm text-muted">${escHtml((a.ts||a.created||'').slice(0,19))}</td>
+        <td class="text-muted text-sm">${escHtml(a.email||a.user||'')}</td>
+        <td>${escHtml(a.action||a.event||'')}</td>
+        <td class="text-sm text-muted">${escHtml(a.patient_id||'')}</td>
+      </tr>`);
+    });
+  } catch(e) {
+    if (empty) { empty.style.display='block'; empty.textContent='Could not load audit log.'; }
+  }
+}
+
+// ── Messages page: draggable column divider ─────────────────────────────────
+(function initMsgsResize(){
+  const h = document.getElementById('msgs-drag');
+  const split = document.getElementById('msgs-split');
+  if (!h || !split) return;
+  const saved = localStorage.getItem('mhl-msgs-left');
+  if (saved) split.style.setProperty('--msgs-left', saved);
+  let dragging = false;
+  h.addEventListener('mousedown', e => { dragging = true; document.body.style.cursor = 'col-resize'; e.preventDefault(); });
+  document.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const r = split.getBoundingClientRect();
+    const pct = Math.max(30, Math.min(80, ((e.clientX - r.left) / r.width) * 100));
+    const val = pct.toFixed(1) + '%';
+    split.style.setProperty('--msgs-left', val);
+    localStorage.setItem('mhl-msgs-left', val);
+  });
+  document.addEventListener('mouseup', () => { if (dragging) { dragging = false; document.body.style.cursor = ''; } });
+  h.addEventListener('mouseenter', () => h.style.background = 'rgba(14,143,139,.2)');
+  h.addEventListener('mouseleave', () => { if (!dragging) h.style.background = 'transparent'; });
+})();
+</script>
+<a href="https://tekno-systems.com/" target="_blank" rel="noopener" id="tekno-badge" title="Developed by Tekno Systems"
+   style="position:fixed;bottom:12px;right:16px;z-index:300;display:flex;align-items:center;gap:.5rem;opacity:.75;transition:opacity .15s,transform .15s;background:#fff;padding:.4rem .7rem;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);text-decoration:none">
+  <span style="font-size:.65rem;color:#6b7280;font-weight:500;letter-spacing:.03em">Powered by</span>
+  <img id="tekno-badge-img" src="/tekno-light.png" alt="Tekno Systems" style="height:22px;width:auto;object-fit:contain;display:block">
+</a>
+<style>
+  #tekno-badge:hover{opacity:1;transform:scale(1.04)}
+  @media (prefers-color-scheme: dark){
+    #tekno-badge{background:#1f2937;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+    #tekno-badge span{color:#9ca3af}
+    #tekno-badge-img{content:url('/tekno-dark.png')}
+  }
+</style>
+</body>
+</html>

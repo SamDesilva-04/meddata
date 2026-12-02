@@ -1,8 +1,8 @@
-"""Admin console: user management, CSV import, message audit."""
+"""Admin console: user management, CSV import, message audit, appointments, audit log."""
 import io
 import pandas as pd
 import streamlit as st
-import db, ingest, ui
+import db, ingest, notifier, ui
 from i18n import t
 from views.messages import admin_messages
 from config import ROLES
@@ -10,7 +10,7 @@ from config import ROLES
 
 def console():
     st.title("Admin console")
-    t1, t2, t3 = st.tabs(["Users", "Data import", "Message audit"])
+    t1, t2, t3, t4, t5 = st.tabs(["Users", "Data import", "Appointments", "Audit log", "Message audit"])
 
     with t1:
         ui.section("All users")
@@ -53,4 +53,43 @@ def console():
                 st.error(str(e))
 
     with t3:
+        ui.section("Upcoming appointments (next 7 days)")
+        days = st.slider("Days ahead", 1, 30, 7, key="appt_days")
+        appts = notifier.upcoming_appointments(days)
+        if not appts:
+            st.info(f"No appointments in the next {days} days.")
+        else:
+            st.markdown(
+                f"<div class='muted'>{len(appts)} patient(s) with appointments in the next {days} days."
+                f"{' ' if notifier._smtp_enabled() else ' <b>SMTP not configured</b> — reminders will be logged only.'}</div>",
+                unsafe_allow_html=True,
+            )
+            if st.button(f"📧 Send reminders to all ({len(appts)})", type="primary"):
+                with st.spinner("Sending…"):
+                    results = notifier.send_all_due(days)
+                for r in results:
+                    (st.success if r["ok"] else st.warning)(f"{r['patient_id']} — {r['message']}")
+            st.divider()
+            for p in appts:
+                c1, c2, c3 = st.columns([3, 1, 1.4])
+                when = "today" if p["days_away"] == 0 else "tomorrow" if p["days_away"] == 1 else f"in {p['days_away']} days"
+                c1.markdown(f"**{p.get('name', p['patient_id'])}** · MRN {p['patient_id']}<br>"
+                            f"<span class='muted'>📧 {p.get('email') or 'no email'} · "
+                            f"Appointment: {p['next_appointment']} ({when})</span>",
+                            unsafe_allow_html=True)
+                if c2.button("Send", key=f"send_{p['patient_id']}", use_container_width=True):
+                    ok, msg = notifier.send_reminder(p)
+                    (st.success if ok else st.warning)(msg)
+
+    with t4:
+        ui.section("Audit log (last 500 events)")
+        entries = db.list_audit(500)
+        if entries:
+            df_audit = pd.DataFrame(entries)
+            st.dataframe(df_audit[["created", "user_email", "action", "patient_id", "detail"]],
+                         hide_index=True, width="stretch")
+        else:
+            st.info("No audit events yet.")
+
+    with t5:
         admin_messages()

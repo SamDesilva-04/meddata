@@ -59,8 +59,26 @@ def summary_header(pid: str, rows: list[dict]):
         f"</div>",
         unsafe_allow_html=True,
     )
-    for a in analytics.alerts(rows)[:4]:
+    lang = i18n.lang()
+    raw_alerts = analytics.alerts(rows)[:4]
+    alerts_t = agents.translate_many(raw_alerts, lang) if lang != "en" else raw_alerts
+    for a in alerts_t:
         st.markdown(f"<div class='alertbox'>✖ {ui.esc(a)}</div>", unsafe_allow_html=True)
+    hints = analytics.correlation_hints(rows)
+    if hints and lang != "en":
+        all_strs = [h["pattern"] for h in hints] + [h["description"] for h in hints]
+        trans = agents.translate_many(all_strs, lang)
+        n = len(hints)
+        for i, h in enumerate(hints):
+            h["pattern"] = trans[i]
+            h["description"] = trans[n + i]
+    for h in hints:
+        st.markdown(
+            f"<div class='corr-hint'>"
+            f"🔗 <b>{ui.esc(h['pattern'])}</b><br>"
+            f"<span class='corr-desc'>{ui.esc(h['description'])}</span></div>",
+            unsafe_allow_html=True,
+        )
 
 def results_explorer(rows: list[dict], key: str):
     ui.section("Trend explorer")
@@ -126,11 +144,22 @@ def chat_box(pid: str, rows: list[dict], audience: str, key: str):
         db.clear_messages(ck); st.rerun()
 
 def upload_form(pid: str, key: str, audience: str):
+    import s3_logger
     f = st.file_uploader(t("upload"), type=["pdf", "txt"], key=f"{key}_f")
     if not f:
         st.caption("Tip: the parser skips addresses, phone numbers and PIN codes.")
         return
-    rows, d, _ = ingest.from_pdf(f.getvalue(), f.name)
+    file_bytes = f.getvalue()
+    rows, d, text = ingest.from_pdf(file_bytes, f.name)
+    is_mhl = ingest.is_mhl_report(text)
+    if is_mhl:
+        st.markdown("<div class='card tint' style='border-left:3px solid #0E8F8B'>"
+                    "✓ Detected as an MHL lab report.</div>", unsafe_allow_html=True)
+    else:
+        st.markdown("<div class='card tint' style='border-left:3px solid #D99A0B'>"
+                    "ℹ️ This report was not issued by MHL. It will be stored as an "
+                    "<b>external report</b> and flagged for your clinician to review."
+                    "</div>", unsafe_allow_html=True)
     if not rows:
         st.warning("No known biomarkers found. Try a text-based PDF or use manual entry below.")
     date = st.date_input("Collection date", value=(d or pd.Timestamp.today()).date(), key=f"{key}_d")
@@ -140,8 +169,17 @@ def upload_form(pid: str, key: str, audience: str):
                                        "value": st.column_config.NumberColumn("Value", format="%g")})
     if st.button(t("analyse"), type="primary", key=f"{key}_go"):
         clean = [r for r in ed.to_dict("records") if r.get("biomarker") and r.get("value") not in (None, "")]
-        n = db.save_readings(pid, [{**r, "date": date} for r in clean], "upload")
-        st.success(f"Saved {n} results for {pid} on {date:%d %b %Y}.")
+        source = "mhl_report" if is_mhl else "external"
+        n = db.save_readings(pid, [{**r, "date": date} for r in clean], source)
+        s3_key = s3_logger.upload_file(pid, f.name, file_bytes,
+                                       content_type=f.type or "application/pdf")
+        db.log_audit(user()["email"], "upload_report", patient_id=pid,
+                     detail=f"source={source} readings={n} s3_key={s3_key or 'none'}")
+        if not is_mhl:
+            st.success(f"Saved {n} results as an external report for {pid} on {date:%d %b %Y}. "
+                       f"Your clinician will see this flagged in their dashboard.")
+        else:
+            st.success(f"Saved {n} results for {pid} on {date:%d %b %Y}.")
         st.rerun()
 
 def notes_tab(pid: str, key: str):
