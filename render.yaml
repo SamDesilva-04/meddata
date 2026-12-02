@@ -1,0 +1,27 @@
+# Render blueprint — Flask + HTML prototype for MHL MEDDATA
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: mhl-meddata-flask
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn server:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: MHL_SECRET
+        generateValue: true
+      - key: DEMO_SEED
+        value: "1"
+      # Set these three in the Render dashboard (Environment tab) after first deploy:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: open_router
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
